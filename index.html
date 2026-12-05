@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>feed: the RSA rumor season</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Newsreader:opsz,wght@6..72,400;6..72,700&family=IBM+Plex+Mono&display=swap" rel="stylesheet">
+<style>
+/* VOICE: deadpan; the posts do the shouting, the pages they link to do the quiet undercutting
+   IDEA: a social timeline where every story breaks, and every link opens another in-world site
+   PICTURE: the feed itself: posts, ratios, community notes, deleted replies, quote-dunks
+   COLOUR and TYPE: white or near-black feed with one hot pink; each linked site keeps its own look
+   LAYOUT: left rail, 600px timeline, trends rail; one column with bottom tabs on phones */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d0d10);--ink:light-dark(#0f1419,#e9e9ee);--mute:light-dark(#5b6470,#8d939d);--line:light-dark(#e5e7ea,#25272c);--hov:light-dark(#f6f7f8,#15161a);--acc:light-dark(#d1215f,#ff4f8b);--box:light-dark(#f7f8f9,#16181c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Figtree,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+pre,.scroll{overflow-x:auto}code,.mono{font-family:"IBM Plex Mono",monospace;overflow-wrap:anywhere}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style>
+.ln{position:relative}.nb{background:var(--acc);color:#fff;font-size:11px;font-weight:800;border-radius:999px;padding:1px 6px;min-width:18px;text-align:center}
+.lrail .nb{position:absolute;left:28px;top:4px}.bnav a{position:relative}.bnav .nb{position:absolute;top:4px;left:calc(50% + 4px)}
+.pillw{position:sticky;top:106px;height:0;z-index:6;display:flex;justify-content:center}
+.pill{margin-top:10px;background:var(--acc);color:#fff;border:0;border-radius:999px;padding:7px 16px 7px 8px;font-weight:800;font-size:14px;cursor:pointer;display:flex;align-items:center;gap:8px;box-shadow:0 4px 14px rgb(0 0 0/.25);min-height:40px;animation:drop .3s ease-out}
+.pill[hidden]{display:none}.pav{display:flex}.pav .av{border:2px solid var(--acc);margin-right:-6px}
+@keyframes drop{from{transform:translateY(-12px);opacity:0}to{transform:none;opacity:1}}
+.post.fresh{animation:flash 1.4s ease-out}@keyframes flash{from{background:color-mix(in srgb,var(--acc) 18%,transparent)}to{background:transparent}}
+.vw{display:flex;align-items:center;gap:5px;font-size:13px}
+.wtfb{border-bottom:1px solid var(--line)}.wtfb .sub{border:0}
+.nt{display:grid;grid-template-columns:20px minmax(0,1fr);gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.nt i{width:10px;height:10px;border-radius:50%;background:var(--acc);margin-top:6px}.nt a{color:var(--acc)}.nt small{display:block;color:var(--mute);margin-top:2px}
+.fab{display:none;position:fixed;right:18px;bottom:76px;width:56px;height:56px;border-radius:50%;border:0;background:var(--acc);color:#fff;font-size:30px;line-height:1;box-shadow:0 6px 18px rgb(0 0 0/.3);z-index:9;cursor:pointer}
+@media(max-width:700px){.fab{display:block}body.away .fab{display:none}}
+.modal{position:fixed;inset:0;z-index:30;background:rgb(0 0 0/.45);display:flex;align-items:flex-start;justify-content:center;padding:8vh 12px 12px}
+.modal[hidden]{display:none}
+.mbox{background:var(--bg);border-radius:18px;width:min(560px,100%);padding:8px 14px 14px;box-shadow:0 20px 50px rgb(0 0 0/.35)}
+.mhd{display:flex;align-items:center;gap:8px;font-weight:800}
+.mrow{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;margin-top:6px}
+.mrow textarea{font:inherit;font-size:19px;border:0;background:none;color:var(--ink);resize:vertical;min-height:110px;padding:8px 0}
+.mrow textarea:focus{outline:none}
+.mft{display:flex;align-items:center;gap:12px;border-top:1px solid var(--line);padding-top:10px}.mft small{flex:1;color:var(--mute)}
+.pbtn.sm{margin:0;min-height:40px;padding:0 20px;font-size:15px}.pbtn:disabled{opacity:.5;cursor:default}
+.dk{background:#0a0a0a;color:#f2f2f2;font-family:Figtree,sans-serif;min-height:80vh;padding-bottom:30px}
+.dk nav{display:flex;justify-content:space-between;padding:16px 20px;font-size:14px;color:#aaa}.dk nav b{color:#fff;letter-spacing:.06em}
+.dk section{max-width:760px;margin:0 auto;padding:50px 20px 30px}.dk h1{font-size:clamp(34px,6vw,54px);line-height:1.04;margin:0 0 14px}
+.dk .cta{display:inline-block;background:#fff;color:#000;font-weight:800;padding:12px 18px;border-radius:999px;text-decoration:none}
+.dk .grid{max-width:760px;margin:0 auto;padding:0 20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.dk .grid div{border:1px solid #333;border-radius:12px;padding:14px}.dk .grid p{color:#bbb;font-size:15px;margin:6px 0 0}.dk .tm{max-width:760px;margin:20px auto 0;padding:0 20px;color:#888;font-size:14px}
+.pd{max-width:720px;margin:0 auto;padding:24px 18px;font-family:Figtree,sans-serif;display:grid;grid-template-columns:120px minmax(0,1fr);gap:18px}
+.pd .art{width:120px;height:120px;border-radius:14px;background:#b8320f;color:#fff;display:grid;place-items:center;font-weight:800;font-size:40px}
+.pd h1{font-size:24px;line-height:1.15;margin:2px 0 4px}.pd .m{color:var(--mute);margin:0 0 10px;font-size:14px}
+.pd .play{background:#b8320f;color:#fff;border:0;border-radius:999px;padding:10px 22px;font-weight:800;cursor:pointer;min-height:44px}
+.pd h3,.pd .ts{grid-column:1/-1;margin:0}.pd .ts p{margin:0;padding:8px 0;border-bottom:1px solid var(--line)}.pd .ts span{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--mute);margin-right:10px}
+@media(max-width:520px){.pd{grid-template-columns:minmax(0,1fr)}}
+.mk{max-width:720px;margin:0 auto;font-family:Figtree,sans-serif}.mk .hb{background:#0f6b3a;color:#fff;padding:12px 16px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px}
+.mk section{padding:18px 16px}.mk h1{font-size:26px;line-height:1.15;margin:0 0 10px}
+.mk .odds b{font-size:56px;font-weight:800;color:#19a35b;line-height:1}.mk .odds span{color:var(--mute);margin-left:6px}
+.mk svg{width:100%;height:90px;display:block;margin:10px 0;background:var(--box);border-radius:8px}
+.mk .btns{display:flex;gap:10px}.mk .btns button{flex:1;min-height:46px;border-radius:10px;border:0;font-weight:800;cursor:pointer;background:#19a35b;color:#fff}.mk .btns button+button{background:#d6394b}
+.mc{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.qc{background:#000;color:#eee;min-height:80vh;text-align:center;padding:30px 16px;font-family:Georgia,serif}
+.qc h1{font-weight:400;font-size:30px;margin:0 0 14px}.qc .now{font-size:18px}
+.qc table{margin:18px auto;border-collapse:collapse;font:14px Figtree,sans-serif;text-align:left;max-width:560px;width:100%}.qc td{border-bottom:1px solid #333;padding:8px 10px 8px 0}.qc td:nth-child(2){font-family:"IBM Plex Mono",monospace;color:#ff4f5e}
+.qc .sp{color:#777;font-size:13px}
+</style>
+</head><body>
+
+<style>
+.shell{display:grid;grid-template-columns:240px minmax(0,600px) 340px;justify-content:center}
+.lrail{position:sticky;top:0;height:100vh;padding:10px 16px;display:flex;flex-direction:column;gap:4px}
+.logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:26px;letter-spacing:-.03em;text-decoration:none;padding:8px 10px}
+.logo svg{width:30px;height:30px}
+.ln{display:flex;align-items:center;gap:14px;padding:10px 12px;border-radius:999px;text-decoration:none;font-size:19px;min-height:48px}
+.ln:hover{background:var(--hov)}.ln.on{font-weight:800}
+.ln svg{width:24px;height:24px;flex:none}
+.pbtn{margin-top:14px;background:var(--acc);color:#fff;border:0;border-radius:999px;font-weight:800;font-size:17px;min-height:50px;cursor:pointer}
+.center{border-inline:1px solid var(--line);min-height:100vh}
+.rrail{padding:10px 0 40px 26px}
+.rrail .stick{position:sticky;top:0;padding-top:6px}
+.srch{width:100%;font-size:16px;padding:11px 18px;border-radius:999px;border:1px solid var(--line);background:var(--box);color:var(--ink)}
+.rbox{border:1px solid var(--line);border-radius:16px;margin-top:14px;overflow:hidden}
+.rbox h3{font-size:20px;font-weight:800;margin:0;padding:12px 16px}
+.tr{display:block;padding:10px 16px;text-decoration:none}.tr:hover{background:var(--hov)}
+.tr small{display:block;color:var(--mute);font-size:13px}.tr b{display:block;font-size:15px}
+.wf{display:flex;align-items:center;gap:10px;padding:10px 16px;text-decoration:none}.wf:hover{background:var(--hov)}
+.wf .who{display:flex;flex-direction:column;line-height:1.25}.wf small{color:var(--mute)}
+.fine{font-size:13px;color:var(--mute);padding:14px 4px;display:flex;flex-wrap:wrap;gap:4px 12px}
+.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.top h1{font-size:20px;font-weight:800;margin:0;padding:12px 16px;display:flex;align-items:center;gap:20px}
+.top h1 a{text-decoration:none;font-size:20px}
+.bk{background:none;border:0;font-size:22px;cursor:pointer;min-width:40px;min-height:40px;border-radius:50%;padding:0}.bk:hover{background:var(--hov)}
+.tabs{display:flex}
+.tabs button{flex:1;background:none;border:0;padding:15px 8px;font-weight:600;color:var(--mute);cursor:pointer;min-height:48px;position:relative}
+.tabs button:hover{background:var(--hov)}
+.tabs button.on{color:var(--ink);font-weight:800}
+.tabs button.on::after{content:"";position:absolute;left:50%;bottom:0;width:56px;margin-left:-28px;height:4px;border-radius:2px;background:var(--acc)}
+.mtop{display:none}
+.bnav{display:none}
+@media(max-width:1120px){.shell{grid-template-columns:80px minmax(0,600px)}.rrail{display:none}.ln span,.logo span{display:none}.pbtn{font-size:0;width:52px;height:52px;padding:0}.pbtn::before{content:"+";font-size:26px}}
+@media(max-width:700px){.shell{grid-template-columns:minmax(0,1fr)}.lrail{display:none}.center{border:0;padding-bottom:70px}
+.mtop{display:flex;align-items:center;justify-content:space-between;padding:8px 14px}
+.bnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:9;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.bnav a{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0;font-size:11px;text-decoration:none;color:var(--mute);min-height:54px}
+.bnav a.on{color:var(--ink);font-weight:800}.bnav svg{width:24px;height:24px}}
+</style>
+<style>
+.day{padding:10px 16px;font-size:13px;font-weight:800;color:var(--mute);background:var(--box);border-bottom:1px solid var(--line)}
+.banner{display:block;padding:14px 16px;border-bottom:1px solid var(--line);text-decoration:none;background:var(--box)}
+.banner b{display:block;font-size:15px}.banner span{color:var(--mute);font-size:14px}
+.post{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);cursor:pointer}
+.post:hover{background:var(--hov)}
+.av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:15px;text-decoration:none;flex:none}
+.av.o{border-radius:10px}.av.s{width:22px;height:22px;font-size:10px}.av.l{width:80px;height:80px;font-size:28px;border:4px solid var(--bg)}
+.ph{display:flex;flex-wrap:wrap;align-items:center;gap:0 5px;font-size:15px;line-height:1.3}
+.ph .nm{font-weight:800;text-decoration:none}.ph .nm:hover{text-decoration:underline}
+.ph .hd,.ph .tm{color:var(--mute);text-decoration:none}
+.bd{display:inline-block;width:17px;height:17px;vertical-align:-3px}
+.rp{color:var(--mute);font-size:14px;margin-top:1px}.rp a{color:var(--acc);text-decoration:none}
+.tx{margin-top:2px;white-space:normal;overflow-wrap:anywhere}
+.tx a{color:var(--acc);text-decoration:none}.tx a:hover{text-decoration:underline}
+.tx s{color:var(--mute)}
+.lbl{font-size:13px;color:var(--mute);margin-top:4px}
+.lbl a{color:var(--mute)}
+.del{border:1px solid var(--line);border-radius:12px;padding:12px 14px;color:var(--mute);background:var(--box);margin-top:6px}
+.acts{display:flex;justify-content:space-between;max-width:430px;margin-top:8px;color:var(--mute)}
+.acts button,.acts a{display:flex;align-items:center;gap:5px;background:none;border:0;padding:6px 4px;cursor:pointer;font-size:13px;text-decoration:none;min-height:34px;border-radius:999px}
+.acts svg{width:18px;height:18px}
+.acts .on[data-act=like]{color:var(--acc)}.acts .on[data-act=rt]{color:#11a36b}
+.qt{display:block;border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-top:8px;text-decoration:none}
+.qt:hover{background:var(--box)}.qt .ph{font-size:14px}.qt .tx{font-size:14px}
+.lc{display:grid;grid-template-columns:96px minmax(0,1fr);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:8px;text-decoration:none}
+.lc:hover{background:var(--box)}
+.lc i{display:grid;place-items:center;font-style:normal;font-weight:800;font-size:22px;color:#fff;min-height:84px}
+.lc div{padding:8px 12px;display:flex;flex-direction:column;justify-content:center;gap:1px}
+.lc small{color:var(--mute);font-size:13px}.lc b{font-size:15px;line-height:1.25}.lc span{font-size:13px;color:var(--mute);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.note{border:1px solid var(--line);border-radius:14px;margin-top:10px;overflow:hidden}
+.note h4{margin:0;padding:10px 12px 0;font-size:14px;font-weight:800;display:flex;gap:6px;align-items:center}
+.note p{margin:4px 12px 10px;font-size:14px}.note p a{color:var(--acc)}
+.note footer{border-top:1px solid var(--line);padding:8px 12px;font-size:13px;color:var(--mute);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.note footer button{border:1px solid var(--line);background:none;border-radius:999px;padding:5px 12px;cursor:pointer;min-height:32px}
+.note footer button.on{background:var(--ink);color:var(--bg)}
+.media{margin-top:8px;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.media svg{display:block;width:100%;height:auto}
+.ck{background:#fffbe6;color:#1a1400;padding:14px 16px;font-size:14px}.ck b{display:block;font-size:16px;margin-bottom:6px}.ck ol{margin:0;padding-left:22px}
+.cat{background:#0f2a3a;color:#fff;padding:16px;display:grid;grid-template-columns:1fr 1fr;gap:6px 12px}
+.cat b{font-size:clamp(26px,6vw,38px);line-height:1;display:block}.cat span{font-size:13px;opacity:.8}.cat small{grid-column:1/-1;font-size:9px;opacity:.55;margin-top:8px}
+.hashm{background:#111;color:#7dff9a;padding:14px;font-family:"IBM Plex Mono",monospace;font-size:13px;overflow-wrap:anywhere}
+.blk{background:#000;color:#fff;display:grid;place-items:center;min-height:150px;font-family:Georgia,serif;font-size:18px}
+.shot{padding:10px 12px;background:var(--box)}.shot .stamp{font-size:11px;font-weight:800;color:var(--acc);letter-spacing:.04em;margin-bottom:4px}
+.big .tx{font-size:20px;line-height:1.4;margin-top:10px}
+.big{display:block;cursor:default;grid-template-columns:none}.big:hover{background:none}
+.big .hdr{display:flex;gap:10px;align-items:center}
+.big .tmfull{color:var(--mute);font-size:15px;margin-top:12px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.chain .post{border-bottom:0;position:relative}
+.chain .post::after{content:"";position:absolute;left:37px;top:60px;bottom:-4px;width:2px;background:var(--line)}
+.nest{padding-left:40px;background:var(--box)}.nest .post{border-left:2px solid var(--line)}
+.sub{padding:12px 16px;font-weight:800;font-size:17px;border-bottom:1px solid var(--line)}
+.empty{padding:30px 16px;color:var(--mute)}
+.prof .ban{height:130px}
+.prof .pi{padding:0 16px 14px;border-bottom:1px solid var(--line)}
+.prof .pi .av{margin-top:-42px}
+.prof h2{margin:8px 0 0;font-size:21px;font-weight:800}.prof .hd{color:var(--mute)}
+.prof p{margin:10px 0}.prof .st{color:var(--mute);font-size:14px}.prof .st b{color:var(--ink)}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--acc);color:#fff;padding:12px 18px;border-radius:8px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20;max-width:90vw;text-align:center}
+.toast.on{opacity:1}
+.srchwrap{padding:10px 16px;border-bottom:1px solid var(--line)}
+.real li{padding:14px 16px;border-bottom:1px solid var(--line);list-style:none}
+.real ul{margin:0;padding:0}.real p{margin:4px 0}.real a{color:var(--acc)}
+.real .src a{display:inline-block;margin-right:12px;font-size:14px}
+.endnote{padding:28px 16px 40px;text-align:center;color:var(--mute);font-size:13px}.endnote a{color:var(--mute)}
+.disc{padding:14px 16px;border-bottom:1px solid var(--line);background:var(--box);font-size:14px}
+</style>
+<style>
+#out{display:none;min-height:100vh}
+body.away .shell,body.away .bnav{display:none}body.away #out{display:block}
+.leave{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;padding:8px 14px;background:#202124;color:#e8eaed;font-size:13px}
+.leave .lb{border:0;cursor:pointer;color:#fff;font-weight:600;background:#3c4043;border-radius:999px;padding:7px 14px;white-space:nowrap;min-height:34px}
+.leave a{color:#fff;font-weight:600;text-decoration:none;background:#3c4043;border-radius:999px;padding:7px 14px;white-space:nowrap}
+.leave .url{flex:1;background:#2b2c2f;border-radius:999px;padding:7px 14px;font-family:"IBM Plex Mono",monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.linkers{max-width:760px;margin:30px auto 60px;padding:0 16px;font-family:Figtree,sans-serif}
+.linkers h3{font-size:16px;margin:0 0 6px}.linkers .post{border:1px solid var(--line);border-radius:12px;margin-bottom:8px}
+/* orange site */
+.or{background:light-dark(#f6f6ef,#151510);color:light-dark(#000,#ddd);font:13px/1.4 Verdana,Geneva,sans-serif;max-width:1000px;margin:0 auto 0;padding-bottom:10px}
+.or .hb{background:#f0652f;color:#000;padding:4px 8px;display:flex;gap:10px;align-items:center}
+.or .hb b{border:1px solid #fff;padding:0 4px;color:#fff}.or .hb span{font-weight:700}
+.or .it{padding:12px 10px 4px}.or .it a{text-decoration:none;font-size:15px}.or .it .dom{color:#828282;font-size:11px}
+.or .sl{color:#828282;font-size:11px;padding:2px 10px 12px}
+.or .cm{padding:6px 10px}.or .cm .h{color:#828282;font-size:11px}.or .cm p{margin:3px 0 0;font-size:13px}
+/* blog */
+.bl{max-width:980px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:36px;padding:24px 18px;font-family:Georgia,serif;font-size:17px;line-height:1.6}
+.bl header{grid-column:1/-1;border-bottom:3px solid light-dark(#2d4f2d,#7fbf7f);padding-bottom:10px}
+.bl header b{font-size:30px;display:block}.bl header span{font-style:italic;color:var(--mute)}
+.bl h1{font-size:28px;line-height:1.2;margin:0 0 4px}.bl .dt{color:var(--mute);font-size:14px;margin-bottom:14px}
+.bl aside{font-size:14px;color:var(--mute)}.bl aside ul{padding-left:18px}
+.bl .cms{border-top:1px solid var(--line);margin-top:26px;padding-top:10px}
+.bl .cms div{padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}.bl .cms .me{background:light-dark(#eef6ee,#132013);padding:10px}
+@media(max-width:760px){.bl{grid-template-columns:minmax(0,1fr)}}
+/* plain personal blog */
+.pl{max-width:680px;margin:0 auto;padding:34px 18px;font:17px/1.65 Georgia,serif}
+.pl .site{font-family:"IBM Plex Mono",monospace;font-size:14px;color:var(--mute);margin-bottom:28px}
+.pl h1{font-size:32px;line-height:1.15;margin:0 0 6px}.pl .dt{color:var(--mute);font-size:14px;margin-bottom:20px}
+.pl pre{background:var(--box);padding:12px;font-size:13px}
+/* preprint server */
+.pp{max-width:900px;margin:0 auto;font-family:Figtree,sans-serif}
+.pp .hb{background:#1d5a47;color:#fff;padding:12px 16px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px}
+.pp .hb b{font-size:20px}.pp .bc{padding:8px 16px;font-size:13px;color:var(--mute)}
+.pp .main{padding:8px 16px 20px;display:grid;grid-template-columns:minmax(0,1fr) 200px;gap:24px}
+.pp h1{font-family:Newsreader,serif;font-size:26px;line-height:1.2;margin:0}.pp .au{color:#1d5a47;margin:8px 0;font-weight:600}
+.pp blockquote{margin:12px 0;font-size:15px;line-height:1.55;border-left:3px solid var(--line);padding-left:12px}
+.pp table{font-size:14px;border-collapse:collapse}.pp td{padding:4px 10px 4px 0;vertical-align:top}.pp td:first-child{color:var(--mute);white-space:nowrap}
+.pp .dl a{display:block;padding:8px 10px;border:1px solid var(--line);border-radius:6px;margin-bottom:8px;text-decoration:none;font-weight:600;font-size:14px}
+.pp .vers{font-size:14px}.pp .vers li{margin-bottom:6px}
+@media(max-width:700px){.pp .main{grid-template-columns:minmax(0,1fr)}}
+/* code host */
+.ch{max-width:1000px;margin:0 auto;font-family:Figtree,sans-serif}
+.ch .hb{background:#24292f;color:#fff;padding:12px 16px;font-weight:800}
+.ch .rn{padding:16px;font-size:20px}.ch .rn b{color:#2f81f7}
+.ch .meta{padding:0 16px 10px;color:var(--mute);font-size:14px;display:flex;gap:16px;flex-wrap:wrap}
+.ch .box{border:1px solid var(--line);border-radius:8px;margin:10px 16px}
+.ch .box h4{margin:0;padding:10px 14px;border-bottom:1px solid var(--line);font-size:14px;background:var(--box)}
+.ch .box .in{padding:14px 18px}.ch .box li{padding:6px 0;border-bottom:1px solid var(--line);list-style:none}.ch .box ul{margin:0;padding:0}
+/* news */
+.nw{max-width:720px;margin:0 auto;padding:22px 18px 10px}
+.nw .mh{font-family:Newsreader,serif;font-weight:700;font-size:28px;border-bottom:3px double var(--ink);padding-bottom:6px;margin-bottom:18px;text-align:center}
+.nw .mh.crypto{font-family:Figtree,sans-serif;font-weight:800;text-align:left;border:0;background:#111;color:#f6c90e;padding:10px 14px;font-size:22px}
+.nw .kk{font-size:12px;font-weight:700;color:var(--acc)}
+.nw h1{font-family:Newsreader,serif;font-size:clamp(28px,5vw,40px);line-height:1.1;margin:4px 0 10px}
+.nw .by{font-size:14px;color:var(--mute);border-block:1px solid var(--line);padding:8px 0;margin-bottom:18px}
+.nw .bd2{font-family:Newsreader,serif;font-size:19px;line-height:1.6}
+.pay{background:var(--box);border:1px solid var(--line);padding:18px;text-align:center;font-family:Figtree,sans-serif;font-size:15px;border-radius:8px}
+/* corporate */
+.co{max-width:760px;margin:0 auto;padding:0 0 10px;font-family:Figtree,sans-serif;font-size:17px;line-height:1.6}
+.co .hb{padding:16px 18px;font-weight:800;font-size:20px;color:#fff}
+.co article{padding:20px 18px}.co h1{font-size:34px;line-height:1.1;margin:0 0 6px}.co .dt{color:var(--mute);font-size:14px}
+.co .ed{background:var(--box);border-left:3px solid var(--acc);padding:10px 14px;font-size:15px}
+/* government */
+.gv{max-width:820px;margin:0 auto;font-family:Georgia,serif;font-size:17px;line-height:1.6}
+.gv .strip{background:#e8eaee;color:#222;font:12px Figtree,sans-serif;padding:6px 16px}
+.gv .hb{background:#152a4a;color:#fff;padding:16px;display:flex;gap:14px;align-items:center;font-weight:700}
+.gv article{padding:22px 18px}.gv h1{font-size:28px;line-height:1.2;margin:0 0 6px}
+.gv table{border-collapse:collapse;width:100%;font:15px Figtree,sans-serif;margin:16px 0}.gv td{border:1px solid #8a93a3;padding:8px}.gv td:last-child{background:light-dark(#fff3cd,#3a3214)}
+/* committee */
+.cc{background:#000;color:#eee;min-height:80vh;font-family:Georgia,serif;padding:40px 20px;display:grid;place-items:center}
+.cc .in{max-width:620px;font-size:17px;line-height:1.6}.cc h1{font-weight:400;font-size:26px}.cc a{color:#fff}
+/* vendor */
+.vd{max-width:760px;margin:0 auto;font-family:Figtree,sans-serif;font-size:17px;line-height:1.6}
+.vd .hb{background:#0b1d3a;color:#b6ff3b;padding:16px;font-weight:800;display:flex;justify-content:space-between}
+.vd article{padding:20px 18px}.vd h1{font-size:34px;line-height:1.1}
+.vd .cta{display:inline-block;background:#b6ff3b;color:#0b1d3a;font-weight:800;padding:12px 18px;border-radius:6px;text-decoration:none}
+</style>
+
+<div class="shell">
+<nav class="lrail" aria-label="Main">
+<a class="logo" href="#home"><svg viewBox="0 0 30 30"><rect x="3" y="4" width="24" height="5" rx="2.5" fill="var(--acc)"/><rect x="3" y="12.5" width="17" height="5" rx="2.5" fill="currentColor"/><rect x="3" y="21" width="10" height="5" rx="2.5" fill="currentColor"/></svg><span>feed</span></a>
+<a class="ln" href="#home" data-n="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/></svg><span>Home</span></a>
+<a class="ln" href="#explore" data-n="explore"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>Explore</span></a>
+<a class="ln" href="#notifications" data-n="notifications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z M10 20h4"/></svg><span>Notifications</span><b class="nb" hidden></b></a>
+<a class="ln" href="#real-events" data-n="real-events"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h9l4 4v14H6z M14 3v5h5"/></svg><span>Based on real events</span></a>
+<button class="pbtn" data-act="post">Post</button>
+</nav>
+<main class="center" id="app"><p class="empty">Loading the feed</p></main>
+<aside class="rrail"><div class="stick">
+<input class="srch" id="rs" type="search" placeholder="Search the feed" aria-label="Search the feed">
+<div class="rbox"><h3>What's happening</h3><div id="trends"></div></div>
+<div class="rbox"><h3>Who to follow</h3><div id="wtf"></div></div>
+<div class="fine"><span>Terms</span><span>Privacy</span><span>Satire. All accounts invented.</span><a href="#real-events">Based on real events</a></div>
+</div></aside>
+</div>
+<nav class="bnav" aria-label="Tabs">
+<a href="#home" data-n="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/></svg>Home</a>
+<a href="#explore" data-n="explore"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>Explore</a>
+<a href="#notifications" data-n="notifications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z M10 20h4"/></svg><b class="nb" hidden></b>Alerts</a>
+<a href="#real-events" data-n="real-events"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h9l4 4v14H6z M14 3v5h5"/></svg>Real events</a>
+</nav>
+<div id="out"></div>
+<div class="toast" id="toast" role="status"></div>
+<button class="fab" data-act="post" aria-label="New post">+</button>
+<div class="modal" id="cmp" hidden><div class="mbox" role="dialog" aria-modal="true" aria-label="New post"><div class="mhd"><button class="bk" data-act="close" aria-label="Close">&times;</button><span>Post a rumor</span></div><div class="mrow"><span class="av" style="background:var(--ink);color:var(--bg)">Y</span><textarea id="ta" maxlength="280" rows="4" placeholder="What did you hear?"></textarea></div><div class="mft"><small>Everyone can reply</small><span id="cnt">280</span><button class="pbtn sm" id="send" data-act="send" disabled>Post</button></div></div></div>
+
+<script>
+{
+const U={
+ezra_lin:['Ezra Lin','Engineer at Cognate. I factor things and write them up.',18400,'b'],
+steve_w:['Steve W.','Security at Prudent Labs. Personal account.',41200,'b'],
+sir_crypto:['SIR CRYPTO','Not financial advice. Alpha daily. DMs closed, bags open.',1240000,'b'],
+show_me_factors:['show me the factors','Post the primes.',2210],
+closedform:['ClosedForm','Building general intelligence, then closing it.',9800000,'g',1],
+quinehaskell:['Leonard Quine-Haskell','Complexity theory. Blog: Asymptotically Yours. If you are asking about your wallet, go somewhere else.',88100],
+fft_maintainer:['FFT maintainer','I maintain an FFT library. It runs in O(n log n) and I sleep fine.',3100],
+bastianfork:['Bastian Fork','Researcher, Ethereal Commons Foundation. Don\'t rush.',402000,'b'],
+rena_halvorsen:['Rena Halvorsen','Chief cryptographer, Coinvault. Will say it again next week.',61000,'b'],
+sober_vc:['Hasan Q.','Partner, Dragonfruit Capital. Not sober since the 2021 cycle.',203000,'b'],
+read_section_7:['read section 7','I read the limitations section so you don\'t have to. You should, though.',12900],
+hardwallet_co:['Vaultbrick','Hardware wallets. We will never DM you.',512000,'g',1],
+btc_to_1m:['BTC to 1M','Laser eyes. Questions only, no reading.',33000,'b'],
+feline_quantum:['Feline Quantum','Cat qubits for a fault-tolerant future. Assumptions apply.',88000,'g',1],
+schrodinger_qa:['Schrodinger QA','Testing in superposition.',4100],
+ecc_moderator:['Stefan G.','Moderates an elliptic curve mailing list. Has opinions about the word "subexponential".',9600],
+alf_curves:['Alfredo M.','Elliptic curves, forty years. Recently also chatbots.',14800],
+tower_of_twos:['tower of twos','2^2^2^2^...',870],
+deepsearch:['DeepSearch','Solving intelligence. Mostly approvals.',4100000,'g',1],
+wirefeed_now:['WIRE FEED NOW','BREAKING news, sometimes broken.',2900000,'b'],
+mostly_approvals:['mostly approvals','Senior approver.',1300],
+rolfbayes:['Rolf Bayesberg','Futurist. Professor emeritus of predictions.',137000,'b'],
+archive_counter:['the archive','I keep a spreadsheet.',22000],
+deepsearch_theory:['DeepSearch Theory','Math agents at DeepSearch.',61000,'g',1],
+science_weekly:['Science Weekly','News from the international weekly journal of science.',3100000,'g',1],
+klaus_overcall:['Klaus Overcall','iOS dev. Now building with AI. situational awareness: DBL_MAX',212000,'b'],
+agi_vibes_9000:['AGI vibes','feel the AGI. not affiliated with any lab or workshop',388000,'b'],
+deepsearch_tk:['Tomas K.','Lattices at DeepSearch. Was not in Cambridge either.',9100],
+complexity_zoo:['complexity zoo keeper','Feeding the classes. Do not tap on the glass.',6300],
+anime_pfp_9:['ren','it is so over / we are so back',91000,'b'],
+seed_phrase_guy:['seed phrase guy','12 words, 0 sleep.',800],
+which_lab_tho:['which lab tho','Asking the obvious question since 2019.',3300],
+dbl_max_minus_one:['DBL_MAX - 1','IEEE 754 enjoyer.',2700],
+coinvault:['Coinvault','The exchange. Not your keys, not your problem.',6200000,'g',1],
+calm_committee:['Cryptographic Calm Committee','21 cryptographers, personal capacity. Forthcoming statement.',140000,'g',1],
+deon:['Deon Vance','Owner',214000000,'b'],
+blockbeat:['BlockBeat','Crypto news at the speed of rumor.',1800000,'g',1],
+andrew_relay:['Andy Curvan','I post what the labs are doing before the labs do.',290000,'b'],
+chazledgerwood:['Chaz Ledgerwood','Founder, Cardinal Chain. Visionary. Briefed.',1100000,'b'],
+salt_bae_crypto:['salt bae crypto','Always salt your commitments.',14000],
+hash_checker:['hash checker','I checked the hash.',650],
+the_algorithm_guy:['Ingrid Factorsen','Professor. Yes, that algorithm. No, RSA is not broken.',77000],
+reply_guy_maxxing:['Reply Guy','Correcting experts in their own field since 2016.',1900,'b'],
+federal_cyber_office:['Federal Office for Information Calm','Official account. Reviewing intensively.',150000,'gov',1],
+waiting_for_insights:['still waiting','refreshing',400],
+leaky_newsletter:['The Insider Info','Subscription tech news. Our sources are everyone.',830000,'g',1],
+sat_solver:['SAT solver','Satisfiable, sometimes.',2100],
+prudentlabs:['Prudent Labs','AI research and safety. Publishing when ready, or slightly after.',3900000,'g',1],
+lattice_enjoyer:['lattice enjoyer','short vectors, long threads',5800],
+djb_was_right:['djb_was_right','I was right.',11000],
+btc_ticker_bot:['BTC ticker','Automated. Feelings not included.',740000,'g',1],
+edgewall:['EdgeWall','Helping build a better edge.',1400000,'g',1],
+natsignals:['National Signals Agency','Official account.',2600000,'gov',1],
+si_units:['metrologist','SI is the International System of Units and I will die on this hill.',1100],
+filippo_reads:['Filip Varga','Cryptography engineer. I don\'t know anything, but here is what I think.',103000],
+nadir_kb:['Nadir K.','Cryptographer. I take screenshots.',57000],
+marcusedge:['Marcus Edge','CEO, EdgeWall.',780000,'b'],
+worried_sysadmin:['worried sysadmin','I just want to know which keys to rotate.',900],
+rsa_q:['rsa question','just asking',300],
+cash_or_crypto:['cash or crypto','',200],
+archive_bot:['archive bot','Nothing is ever deleted.',48000],
+geraldhodlwell:['Gerald Hodlwell','Bitcoin. Farm equipment available on request.',690000,'b'],
+cam_twinvest:['Cam T.','Investor. One of two.',1500000,'b'],
+ptak_attack:['Tom P.','Security person. Writes long posts.',96000],
+liquidated_larry:['liquidated larry','50x and a dream',3000],
+chain_watch:['Chain Watch','Large on-chain movements.',2400000,'g',1],
+toyparameter:['The Toy Parameter','All the news that\'s fit to approximate.',91000,'g',1],
+panopticore:['Panopticore','Vendor risk, managed.',12000,'g',1],
+pharmabro_math:['Trent Pillsbury','Former pharma executive. Now: math.',1200000,'b'],
+coinflash:['CoinFlash','Fast crypto headlines.',600000,'g',1],
+closedform_dan:['Dan R.','Research at ClosedForm.',23000],
+rsa2048_status:['Is RSA-2048 factored yet','Automated daily status. Has said no every day since 1991.',310000]
+};
+
+const POSTS=[
+{i:1,u:'ezra_lin',d:'Sep 9',tm:'10:12',x:`Factored RSA-260 (862 bits). About 4,900 GPU-days, standard number field sieve. Write-up below.
+
+To be clear: I report essentially no algorithmic advancements. RSA-2048 is not meaningfully affected.`,c:'x-rsa260',t:['rsa'],s:[212,1400,9800,1100000]},
+{i:2,u:'steve_w',d:'Sep 20',tm:'09:40',x:`We factored RSA-896 by having the model port a sieving library to GPUs and running it on ~2,000 idle cards for 10 days.
+
+Does not affect RSA-2048. Does mean RSA-1024 is within reach of anyone with a data center of GPUs.`,c:'x-rsa896',t:['rsa'],s:[180,900,6100,820000]},
+{i:3,u:'sir_crypto',d:'Sep 20',tm:'12:03',x:`🚨 Sir, RSA... the encryption behind every bank just got CRACKED for the SECOND time in two weeks... by AI 🤯
+
+What happens to your money now? 🧵👇`,m:'padlock',t:['rsa'],s:[3100,18000,41000,2300000],
+n:`Both events are factoring records on 862- and 896-bit challenge numbers, using the number field sieve, an algorithm from the early 1990s. Both authors say RSA-2048 is not affected. <a href="#p-1">Write-up 1</a>, <a href="#p-2">write-up 2</a>.`},
+{i:4,u:'show_me_factors',r:3,d:'Sep 20',tm:'12:30',x:`both write-ups literally say "no algorithmic advancements" and "does not affect RSA-2048". did you read past the GPU count`,s:[12,90,2400,61000]},
+{i:5,u:'sir_crypto',r:3,d:'Sep 20',tm:'12:41',x:`Not financial advice but I moved to cash 💵`,s:[640,300,4100,880000]},
+{i:6,u:'closedform',d:'Oct 6',tm:'17:00',x:`Today we're sharing 1,404 manuscripts in ~600 result families, produced by an internal model. Lean proofs accompany the main results of many of them.
+
+We think this is a significant moment for mathematics.`,c:'x-mathdrop',s:[4100,22000,98000,14000000]},
+{i:7,u:'quinehaskell',d:'Oct 7',tm:'08:10',x:`One of the biggest days in mathematical history. New post.`,c:'x-blog-mathocalypse',s:[210,1900,8800,960000]},
+{i:8,u:'fft_maintainer',r:7,d:'Oct 7',tm:'08:44',x:`O(n log^0.9999999999999 n). Updating the docstring now. Shipping never.`,s:[30,400,5200,140000]},
+{i:9,u:'bastianfork',d:'Oct 7',tm:'21:30',x:`Mathematical superintelligence is upon us. I think the industry should calmly begin planning for #BasementMode: move funds to addresses whose public keys have never been revealed.
+
+Worst case: ECDSA breaks before Q-day. Months, not years.
+
+Don't rush.`,t:['basement'],s:[2200,6100,15000,1900000]},
+{i:10,u:'rena_halvorsen',q:9,d:'Oct 8',tm:'07:55',x:`This is a really bad take. There is no evidence whatsoever pointing to a break of decades-old hardness assumptions like elliptic curve cryptography. None of the 1,404 papers touch it.`,t:['basement'],s:[300,2100,11000,1200000]},
+{i:11,u:'sober_vc',q:9,d:'Oct 8',tm:'09:12',x:`A very sober call from Bastian. Respect.`,t:['basement'],s:[90,120,900,210000]},
+{i:12,u:'read_section_7',r:11,d:'Oct 8',tm:'09:20',x:`bio says "not sober since the 2021 cycle"`,s:[8,600,7700,190000]},
+{i:13,u:'hardwallet_co',d:'Oct 9',tm:'11:00',x:`PSA: nobody from our team will ever DM you a "basement mode migration" link. There are already 340 of them. Several have better uptime than we do.`,t:['basement'],s:[140,2900,9100,700000]},
+{i:14,u:'btc_to_1m',d:'Oct 27',tm:'13:01',x:`@quinehaskell prof is ECDSA broken yes or no`,s:[1,0,3,2100]},
+{i:15,u:'quinehaskell',r:14,d:'Oct 27',tm:'13:20',x:`No, I have zero news about breaking of cryptographic codes.`,s:[2,1,14,3402]},
+{i:16,u:'feline_quantum',d:'Oct 29',tm:'14:00',x:`Shor's algorithm compiled on cat qubits: 22,593 qubits for RSA-2048 in 3.14 days 🐈
+
+That's 40x fewer physical qubits than the previous best estimate.`,c:'x-catpaper',m:'cat',t:['cats','rsa'],s:[400,3300,14000,2100000],
+n:`The 40x comparison uses "different hardware hypotheses": a 1 µs cycle, phase-flip error of 5x10^-4, and no bit-flips at all. No device meeting these exists yet.`},
+{i:17,u:'schrodinger_qa',r:16,d:'Oct 29',tm:'14:31',x:`the qubits are both factoring RSA and not existing until you open the press release`,s:[20,700,9900,300000]},
+{i:18,u:'ecc_moderator',d:'Oct 29',tm:'16:05',x:`New preprint claims subexponential ECDLP. It is conditional on an unrefereed construction from the October drop.
+
+The method has no impact on real-world systems. Neither paper is peer-reviewed. Things are moving at a pace beyond human speed.`,c:'x-ecdlp-paper',t:['footnote'],s:[90,800,3000,400000]},
+{i:19,u:'sir_crypto',q:18,d:'Oct 29',tm:'18:40',x:`🚨 ECDSA BROKEN IN SUBEXPONENTIAL TIME 🚨
+
+Bitcoin uses ECDSA. Do the math.`,t:['footnote'],s:[1900,31000,52000,3400000],
+n:`The paper's own limitations section says it "says nothing about curves such as P-256 and Ed25519". Its result is conditional on a construction no one has refereed.`},
+{i:20,u:'alf_curves',d:'Nov 1',tm:'10:00',x:`Footnote 4 of the subexponential ECDLP preprint is wrong. The crossover needs p to be at least 2^(2^(2^17)), not what's written. I confirmed this with Claude and ChatGPT.`,c:'x-ecdlp-paper',t:['footnote'],s:[120,1600,7200,520000]},
+{i:21,u:'tower_of_twos',r:20,d:'Nov 1',tm:'10:15',x:`tried to write the threshold out and my disk filled up`,s:[10,900,12000,240000]},
+{i:22,u:'deepsearch',d:'Nov 5',tm:'16:00',x:`Our AI agents designed, ran and debugged a cheaper attack on 1024-bit RSA, with about 20 messages from the human researcher. These results only affect obsolete 1024-bit RSA systems.`,c:'x-deepsearch-blog',t:['rsa'],s:[600,4100,19000,3300000]},
+{i:23,u:'wirefeed_now',q:22,d:'Nov 5',tm:'16:20',x:`BREAKING: AI AGENTS BREAK RSA`,t:['rsa'],s:[1100,9800,22000,4100000],
+n:`The results apply to 1024-bit RSA, retired around 2013. No new key was factored.`},
+{i:24,u:'mostly_approvals',r:22,d:'Nov 5',tm:'16:41',x:`"about 20 messages, mostly approvals" is also my job description`,s:[40,1300,15000,400000]},
+{i:25,u:'rolfbayes',d:'Nov 8',tm:'09:00',x:`An AI just proved the query complexity conjecture everyone said was decades away.
+
+The dream of quantum supremacy is dead.
+
+or maybe not`,ed:1,t:['supremacy'],s:[700,1800,6200,1100000],
+n:`The result concerns query complexity. It has no effect on Shor's factoring algorithm.`},
+{i:26,u:'quinehaskell',q:25,d:'Nov 8',tm:'11:30',x:`This has zero effect on Shor's factoring algorithm. The post is dishonest enough that I'm disinclined to take Rolf seriously about anything ever again.`,t:['supremacy'],s:[180,900,7800,800000]},
+{i:27,u:'archive_counter',r:26,d:'Nov 8',tm:'11:52',x:`for my records this is the 41st person you've said this about. 6 of them are now your coauthors`,s:[22,1100,14000,350000]},
+{i:28,u:'quinehaskell',d:'Nov 24',tm:'23:10',x:`There are many, many rumors that one or both labs are sitting on Factoring in P. I don't know how much to credit this.`,st:1,t:['rsa'],s:[900,5100,9000,2800000]},
+{i:29,u:'deepsearch_theory',d:'Nov 25',tm:'10:00',x:`Six new papers from our math agent, including Unconditional Integer Factorization in Time L_N[1/3, O(1)].`,c:'x-l13-paper',t:['rsa'],s:[200,1700,6600,900000]},
+{i:30,u:'sir_crypto',q:29,d:'Nov 25',tm:'10:40',x:`GOOGLE-LEVEL AI CAN NOW FACTOR... UNCONDITIONALLY 😳😳😳`,t:['rsa'],s:[800,7200,19000,2000000],
+n:`At 2048 bits the paper's constants give about 2^6400 operations, against about 2^117 for the standard number field sieve. The paper does not mention RSA.`},
+{i:31,u:'quinehaskell',d:'Nov 25',tm:'15:02',x:`HOLY SHIT HOLY SHIT HOLY SHIT HOLY SHIT (new post)`,c:'x-blog-holy',t:['holy'],s:[5400,9800,31000,4200000]},
+{i:32,u:'seed_phrase_guy',r:31,d:'Nov 25',tm:'15:04',x:`prof should I move my coins`,s:[3,10,400,60000]},
+{i:33,u:'quinehaskell',r:32,d:'Nov 25',tm:'15:20',x:`Go somewhere else for rumors about whether or not ECDSA is broken.`,tl:1,t:['holy'],s:[300,4000,38000,1900000]},
+{i:34,u:'seed_phrase_guy',r:33,d:'Nov 25',tm:'17:58',x:`moved them. then read the word "matrix" in your post. moved them back. $340 in fees`,s:[60,3300,41000,1000000]},
+{i:35,u:'science_weekly',d:'Nov 26',tm:'12:00',x:`Rumours that AI labs can break public-key cryptography in polynomial time could not be confirmed.`,c:'x-sciweekly',t:['rsa'],s:[300,2200,8000,1300000]},
+{i:36,u:'klaus_overcall',d:'Nov 26',tm:'19:44',x:`There are rumors that one of the frontier labs cracked 2048-bit RSA.
+
+Some believe the rumors are false because the labs haven't published. 🤔`,t:['call','rsa'],s:[1300,2400,9900,1700000]},
+{i:37,u:'agi_vibes_9000',d:'Nov 27',tm:'02:13',x:`well, here we go...
+
+there's a rumor going around that P=BQP has been PROVEN, with different research labs sharing undisclosed results at a closed-door workshop in Cambridge 👀`,t:['pbqp'],s:[2900,7100,24000,3600000],
+n:`The Cambridge workshop was an invitation-only meeting on lattice cryptanalysis. No P = BQP result was presented, according to a researcher who works in the area.`},
+{i:38,u:'deepsearch_tk',r:37,d:'Nov 27',tm:'03:40',x:`It's not been proven in Cambridge. This is an incredibly distorted version of something much narrower.`,tl:1,t:['pbqp'],s:[120,2100,17000,900000]},
+{i:39,u:'complexity_zoo',r:37,d:'Nov 27',tm:'03:02',x:`P = BQP is even less likely than P = NP`,s:[14,60,300,80000]},
+{i:40,u:'anime_pfp_9',r:37,d:'Nov 27',tm:'02:20',x:`it's so over`,s:[90,900,9100,600000]},
+{i:41,u:'quinehaskell',d:'Nov 27',tm:'15:00',x:`New post: a dialogue based on every phone call I have had this week.`,c:'x-blog-everycall',s:[140,1200,6100,700000]},
+{i:42,u:'klaus_overcall',d:'Nov 28',tm:'09:14',x:`Just came off a call. There are still rumors that one of the frontier AI labs cracked 2048-bit RSA.
+
+Here are 10 ways you can prepare, just in case you prefer to be paranoid 🧵`,m:'checklist',t:['call','rsa'],s:[8800,21000,46000,5100000],
+n:`No lab has published or claimed an RSA-2048 break. This post does not identify the call or anyone on it.`},
+{i:43,u:'klaus_overcall',r:42,d:'Nov 28',tm:'09:15',x:`1/ Replace all your RSA SSH keys with Ed25519.
+2/ Strongly prefer TLS 1.3 with ECDSA certs.
+3/ Rotate your keys. Direction is up to you.`,s:[200,1100,3900,900000]},
+{i:44,u:'which_lab_tho',r:42,d:'Nov 28',tm:'09:30',x:`Which one of the AI labs is it suggested has broken 2048-bit RSA?`,s:[0,800,12000,700000]},
+{i:45,u:'dbl_max_minus_one',r:42,d:'Nov 28',tm:'10:02',x:`on ARM64 macOS LDBL_MAX == DBL_MAX so your situational awareness has never moved`,s:[30,500,6600,210000]},
+{i:46,u:'coinvault',d:'Nov 28',tm:'15:00',x:`We're aware of the rumors. We see no AI breakthrough that poses an immediate and practical threat to the cryptography protecting customer assets.`,t:['rsa'],s:[900,1900,7000,2600000]},
+{i:47,u:'steve_w',d:'Nov 29',tm:'08:30',x:`Some colleagues and I have formed an independent review group for cryptographic incidents.
+
+This is an independent review group. It is not a Prudent group.`,c:'x-calm',s:[1400,9000,30000,5600000]},
+{i:48,u:'klaus_overcall',q:47,d:'Nov 29',tm:'09:02',x:`Based on the insights and signals I have about the frontier, the posterior probability that AI has in fact cracked 2048-bit RSA is substantial.
+
+my situational awareness parameter is set DBL_MAX.`,t:['call','rsa'],s:[1900,2900,11000,2400000]},
+{i:49,u:'deon',r:42,d:'Nov 29',tm:'17:40',x:`Heard this from a couple of people`,tl:1,t:['call','rsa'],s:[12000,9100,88000,41000000],
+n:`This post cites no source. No RSA-2048 break has been published by anyone.`},
+{i:50,u:'blockbeat',q:49,d:'Nov 29',tm:'18:30',x:`JUST IN: Vance confirms he's heard the rumor.`,c:'x-blockbeat',t:['rsa'],s:[400,3100,9000,2100000]},
+{i:51,u:'andrew_relay',d:'Nov 29',tm:'20:15',x:`Prudent Labs has made a major breakthrough in theoretical cryptanalysis. More soon.`,c:'x-orange-breakthrough',t:['galactic'],s:[700,4400,19000,3800000]},
+{i:52,u:'chazledgerwood',d:'Nov 29',tm:'21:02',x:`I've been briefed. To prove I knew in advance, here is the SHA3-256 of the paper title.`,m:'hash',t:['hash'],s:[1600,2900,12000,2200000]},
+{i:53,u:'salt_bae_crypto',q:52,d:'Nov 29',tm:'21:44',x:`Asked a chatbot to guess academic titles, hashed the guesses, matched in 40 minutes.
+
+"Quasi-polynomial quantum algorithms for integral lattices and module lattices of small rank over power-of-two cyclotomic rings"
+
+It's lattices. It's quantum.`,c:'x-orange-leak',t:['hash','galactic'],s:[900,14000,51000,4700000]},
+{i:54,u:'hash_checker',r:53,d:'Nov 29',tm:'21:50',x:`I checked the hash, it matches. Proudest moment of my career.`,s:[40,2900,33000,800000]},
+{i:55,u:'chazledgerwood',r:52,d:'Nov 29',tm:'23:30',x:`It was a test.`,tl:1,t:['hash'],s:[2100,600,1900,1800000]},
+{i:56,u:'the_algorithm_guy',d:'Nov 29',tm:'22:30',x:`I can find no real evidence of a factoring break. A lab that had one could prove it without revealing anything: factor a number someone else picks.`,t:['rsa'],s:[600,7700,44000,3100000]},
+{i:57,u:'reply_guy_maxxing',r:56,d:'Nov 29',tm:'22:34',x:`Actually this is not how quantum mechanics works. Read a book.`,tl:1,s:[3300,1900,800,2600000],
+n:`The author of the post being replied to invented the algorithm under discussion.`},
+{i:58,u:'federal_cyber_office',d:'Nov 30',tm:'08:00',x:`Our experts are reviewing the matter intensively.`,t:['rsa'],s:[500,3800,6100,1900000]},
+{i:59,u:'klaus_overcall',d:'Nov 30',tm:'09:14',x:`Just came off another call. And I have some insights to share.`,t:['call'],s:[2300,1300,7900,2600000]},
+{i:60,u:'waiting_for_insights',r:59,d:'Nov 30',tm:'20:14',x:`it has been 11 hours`,s:[30,700,9300,300000]},
+{i:61,u:'leaky_newsletter',d:'Nov 30',tm:'19:00',x:`SCOOP: ClosedForm memo told staff to "tread carefully" on factoring, discrete logs, lattices and SAT. Need-to-know only. A breakthrough could "liquefy the internet."`,c:'x-memo',s:[800,6900,21000,3900000]},
+{i:62,u:'sat_solver',r:61,d:'Nov 30',tm:'19:22',x:`SAT is on the list. My sudoku app is need-to-know now.`,s:[18,1200,17000,400000]},
+{i:63,u:'prudentlabs',d:'Nov 30',tm:'23:01',x:`We're publishing four papers on quantum algorithms for module lattices, with a Lean formalization.
+
+The results are asymptotic and the algorithms are not practical for the parameter sets of ML-KEM and ML-DSA.`,c:'x-galactic-paper',t:['galactic'],s:[3100,12000,47000,9900000]},
+{i:64,u:'calm_committee',q:63,d:'Nov 30',tm:'23:05',x:`Our initial assessment: the result falls far short of compromising current NIST standards. The scale of the attack is galactic. It is reasonable to expect it will be improved.`,c:'x-calm-statement',t:['galactic'],s:[700,9000,26000,4300000]},
+{i:65,u:'lattice_enjoyer',q:63,d:'Nov 30',tm:'23:20',x:`ROFL quasi-polynomial QUANTUM algorithms. The scary attack on post-quantum crypto requires the quantum computer that post-quantum crypto exists to stop.`,t:['galactic'],s:[300,8800,61000,2200000]},
+{i:66,u:'djb_was_right',r:63,d:'Nov 30',tm:'23:31',x:`Hybrid. Key. Exchange.`,c:'x-orange-hybrid',s:[900,2200,9100,1400000]},
+{i:67,u:'btc_ticker_bot',d:'Nov 30',tm:'23:59',x:`$BTC 59,264 to 61,243 (+3.3%) since the lattice paper was posted.`,s:[200,900,3300,800000],n:`Bitcoin uses neither RSA nor lattices.`},
+{i:68,u:'quinehaskell',d:'Dec 1',tm:'09:30',x:`People calling it a nothingburger are moving the goalposts. A practical AI-found crypto flaw is when, not if. I can hear meowing from the bag. New post.`,c:'x-blog-backlash',s:[900,2100,11000,1300000]},
+{i:69,u:'edgewall',d:'Dec 1',tm:'15:00',x:`Post-quantum cryptography is still safe.`,c:'x-edge-safe',t:['galactic'],s:[300,3800,15000,1600000]},
+{i:70,u:'natsignals',d:'Dec 2',tm:'14:00',x:`Joint statement on recent advances in cryptographic and cybersecurity capabilities.`,c:'x-gov',t:['si','drill'],s:[4100,22000,39000,11000000]},
+{i:71,u:'si_units',r:70,d:'Dec 2',tm:'14:12',x:`As a metrologist I object to "SI".`,s:[60,2600,30000,700000]},
+{i:72,u:'filippo_reads',q:70,d:'Dec 2',tm:'18:20',x:`Look, I don't know anything, but reading between the lines: they are not calling out RSA. 256-bit curves are likely broken or weaker than we thought. Post:`,c:'x-reading',t:['si'],s:[1100,6100,18000,3000000]},
+{i:73,u:'nadir_kb',q:72,d:'Dec 2',tm:'19:05',x:`Rediscovering a decade-old cryptographic policy is not quite the same thing as discovering a cryptanalytic breakthrough. They've recommended P-384 since 2015.`,s:[400,3000,16000,1400000]},
+{i:74,u:'marcusedge',d:'Dec 2',tm:'21:30',x:`Do not ignore this. Do not underestimate it. Yes, we were briefed on something. Yes, it's a big deal. No, we can't give you all the details yet.`,t:['drill'],s:[6600,14000,40000,13000000]},
+{i:75,u:'worried_sysadmin',r:74,d:'Dec 2',tm:'21:34',x:`what's affected?`,s:[4,10,900,90000]},
+{i:76,u:'marcusedge',r:75,d:'Dec 2',tm:'21:41',x:`Assume anything that uses RSA or Elliptic Curve cryptography.`,tl:1,t:['drill'],s:[2900,9900,21000,8100000]},
+{i:77,u:'rsa_q',r:74,d:'Dec 2',tm:'21:50',x:`has RSA-2048 been cracked?`,s:[2,5,200,40000]},
+{i:78,u:'marcusedge',r:77,d:'Dec 2',tm:'21:52',del:1,x:'',s:[0,0,0,0]},
+{i:79,u:'nadir_kb',d:'Dec 2',tm:'22:40',x:`He deleted this.`,m:'shot-edge',t:['drill'],s:[1200,11000,34000,4800000]},
+{i:80,u:'cash_or_crypto',r:74,d:'Dec 2',tm:'23:02',x:`should I move everything to cash?`,s:[5,10,300,80000]},
+{i:81,u:'marcusedge',r:80,d:'Dec 2',tm:'23:15',x:`No. Banks will be fine. Wouldn't recommend tungsten cubes, they're dense and hard to carry. I don't hold any crypto currently.`,tl:1,t:['tungsten'],s:[1400,4100,19000,4400000]},
+{i:82,u:'archive_bot',q:74,d:'Dec 2',tm:'23:40',x:`For context, February 2025:`,m:'shot-short',s:[300,6600,29000,2100000]},
+{i:83,u:'marcusedge',d:'Dec 3',tm:'02:04',x:`We're not doomed. But this is no longer a drill.`,t:['drill'],s:[5100,8800,33000,9200000]},
+{i:84,u:'geraldhodlwell',q:83,d:'Dec 3',tm:'06:30',x:`Nah. "Do not present an immediate and widespread threat." Someone kicked him and he back-pedalled. Happy to go on TV and cut through this game-of-telephone cryptography confusion with a combine harvester.`,t:['drill'],s:[900,4100,17000,2300000]},
+{i:85,u:'cam_twinvest',q:83,d:'Dec 3',tm:'07:10',x:`Irresponsible, and totally at odds with the actual joint statement.`,t:['drill'],s:[1300,2600,14000,2600000]},
+{i:86,u:'ptak_attack',q:83,d:'Dec 3',tm:'08:20',x:`Every cryptographer I talk to is taking these warnings deadly seriously. The transition timelines have abruptly changed. That is the takeaway, not the tungsten.`,t:['drill'],s:[400,2900,12000,1300000]},
+{i:87,u:'btc_ticker_bot',d:'Dec 3',tm:'09:00',x:`$BTC 50,900, down 14% from Sunday. About $200B left crypto in 24h. Over $2B liquidated.`,m:'chart',s:[2600,6100,9900,5600000]},
+{i:88,u:'liquidated_larry',r:87,d:'Dec 3',tm:'09:12',x:`I was long the lattice paper and short the press release. Wrong way round.`,s:[90,1400,19000,600000]},
+{i:89,u:'chain_watch',d:'Dec 3',tm:'10:15',x:`4 wallets dormant since 2010 have each moved 50 BTC to fresh addresses with hidden public keys.`,t:['basement'],s:[700,5400,14000,3300000]},
+{i:90,u:'bastianfork',q:89,d:'Dec 3',tm:'10:40',x:`Basement mode, in practice. (Still: don't rush.)`,t:['basement'],s:[300,1400,6700,900000]},
+{i:91,u:'edgewall',d:'Dec 3',tm:'11:00',x:`Project Leap: we're moving our full post-quantum deadline from 2029 to 2027.`,c:'x-edge-leap',t:['drill'],s:[800,7100,22000,3700000]},
+{i:92,u:'klaus_overcall',d:'Dec 3',tm:'11:11',x:`🚨 Just received new info. The rumors that 2048-bit RSA is no longer safe now have a substantially higher probability of being true.`,t:['call','rsa'],s:[3400,3300,13000,3600000],
+n:`The 2 December advisory does not single out RSA. Readings of it pointed at 256-bit curves, which this account told readers to switch to on <a href="#p-43">28 November</a>.`},
+{i:93,u:'toyparameter',d:'Dec 3',tm:'13:00',x:`Bitcoin falls 14% on news that the research did not affect Bitcoin`,c:'x-news-btc',s:[200,4100,16000,1200000]},
+{i:94,u:'panopticore',d:'Dec 3',tm:'15:00',x:`Has RSA-2048 been broken? No. Find out why you should still be worried.`,c:'x-vendor',ad:1,s:[3,1,12,4400000]},
+{i:95,u:'pharmabro_math',d:'Dec 4',tm:'08:50',x:`Sources tell me ClosedForm disclosed a galactic P=BQP result to US intelligence. P-256 has a practical break. You heard it here first.`,t:['pbqp'],s:[3900,7700,21000,6800000],
+n:`In cryptanalysis "galactic" describes an algorithm too large to ever run, which contradicts "practical break". A ClosedForm researcher has publicly denied the claim.`},
+{i:96,u:'coinflash',q:95,d:'Dec 4',tm:'09:30',x:`BITCOIN FALLS BELOW $43,000 AMID P=BQP RUMORS`,c:'x-coinflash',t:['pbqp'],s:[600,3900,7100,3000000]},
+{i:97,u:'closedform_dan',r:95,d:'Dec 4',tm:'10:05',x:`This is not true.`,tl:1,t:['pbqp'],s:[400,8800,39000,2900000]},
+{i:98,u:'rsa2048_status',d:'Dec 4',tm:'12:00',x:`RSA-2048 status: not factored.`,t:['rsa'],s:[400,19000,120000,6100000]}
+];
+
+const TRENDS={rsa:['Cryptography · Trending','RSA-2048',1200000],drill:['Trending in Tech','No longer a drill',1400000],pbqp:['Science · Trending','P=BQP',640000],holy:['Academia · Trending','HOLY SHIT HOLY SHIT',410000],galactic:['Cryptography','Galactic',388000],basement:['Crypto · Trending','#BasementMode',212000],hash:['Technology','SHA3',96000],rumor:['Trending','Unnamed lab',90000],si:['Government','SI',77000],doom:['Crypto · Trending','Going to zero',70000],cats:['Science','Cat qubits',58000],qclock:['Trending','Q-Day Clock',44000],footnote:['Cryptography','Footnote 4',31000],market:['Business','Predicto',30000],tungsten:['Business','Tungsten cubes',22000],section7:['Academia','Section 7',21000],supremacy:['Science','Quantum supremacy',19000],preprint:['Science','New preprints',15000],thread:['Trending','B2B lessons from RSA',12000],lean:['Science','sorry',9000]};
+const HASHTAG={BasementMode:'basement'};
+
+const PG={
+'x-rsa260':{s:'plain',url:'ezralin.dev/rsa-260',ic:'EL',col:'#3a4a5a',t:'Factoring RSA-260 on rented GPUs',dsc:'4,900 GPU-days, the number field sieve, and no new algorithms.',by:'Ezra Lin',dt:'9 September 2026',
+b:`<p>On 3 September I finished factoring RSA-260, the 862-bit number from the old challenge list. It took about 4,900 GPU-days and around $400,000 of compute, using the general number field sieve.</p><p>I report essentially no algorithmic advancements. The work was porting, scheduling and paying for GPUs. A coding agent wrote much of the glue code and I reviewed it.</p><p>RSA-2048 does not appear to be meaningfully affected. The distance from 862 bits to 2048 bits is not one you cover by buying more GPUs.</p><p>If you have read a post saying RSA was cracked by AI, it was not describing this write-up. The factors are below. They are, as always, the easy part to check.</p><pre>p = 1634 0927 8851 ... (130 digits)
+q = 2208 5546 1093 ... (131 digits)</pre>`},
+'x-rsa896':{s:'plain',url:'stevew.net/posts/rsa-896',ic:'SW',col:'#3a4a5a',t:'Factoring RSA-896 with idle GPUs',dsc:'A model ported the sieve. Two thousand idle cards did the rest.',by:'Steve W.',dt:'20 September 2026',
+b:`<p>Over ten days we factored a 896-bit RSA challenge number on up to 2,048 GPUs that were otherwise idle, about 30 GPU-years in total. The model's contribution was porting an existing sieving package to GPUs, which saved us months.</p><p>This does not affect the security of deployed RSA-2048 keys. It does mean RSA-1024 is within reach of many actors with data-center fleets of GPUs, which has been true for a while and is now a little more true.</p><p>Please do not quote this post as "AI cracks RSA". <a href="#p-3">Someone already has.</a></p>`},
+'x-mathdrop':{s:'code',url:'codehut.com/closedform/math',ic:'CH',col:'#24292f',t:'closedform/math',dsc:'Manuscripts produced by an internal model. 1,404 papers.',repo:['closedform','math'],stars:'41.2k',forks:'3.1k',iss:'2,014',
+readme:`<p><b>math</b></p><p>1,404 manuscripts in ~600 result families, produced by an internal model at roughly three hours of compute per result. Lean proofs accompany the main results of 162 papers.</p><p>These papers are not peer reviewed.</p><p>Please do not open issues asking whether this breaks RSA.</p>`,
+issues:['does this break RSA #3','does this break RSA (2) #41','is my bitcoin safe #77','Fourier transform exponent has thirteen nines, intended? #212','Typo in proof of Theorem 4.2 (merged by bot) #640','who refereed these #1002','does this break RSA, closed as duplicate of #3 #1887']},
+'x-blog-mathocalypse':{s:'blog',url:'asymptoticallyyours.blog/the-mathocalypse',ic:'AY',col:'#2d4f2d',t:'The Mathocalypse',dsc:'One of the biggest days in mathematical history.',dt:'October 7, 2026',
+b:`<p>Yesterday ClosedForm released 1,404 math manuscripts produced by an internal model. I think this is one of the biggest days in mathematical history, and I'm still processing it.</p><p>From the parts I can evaluate: a claimed proof of the Unique Games Conjecture, a Fourier transform in O(n log^0.9999999999999 n) time (which I do not expect to see deployed anytime soon!), and enough tensor results to keep the field busy for a decade.</p><p>Nothing in it, as far as I can tell, touches cryptography.</p>`,
+cm:[['Kevin','Does this mean my Bitcoin is at risk?'],['Leonard','No.',1],['Kevin','But how sure?'],['Leonard','Kevin.',1],['anon','Who refereed the 1,404 papers?'],['Leonard','Nobody. That is part of what I mean by "biggest."',1]]},
+'x-catpaper':{s:'pp',url:'priorprint.org/abs/2610.31415',ic:'PP',col:'#1d5a47',t:'Shor\'s algorithm compiled on cat qubits: 22,593 qubits for RSA-2048 in 3.14 days',dsc:'Assumes 1 µs cycles, phase-flip noise only, and no bit-flips.',pid:'2610.31415',au:'Feline Quantum (14 authors)',sub:'quant-ph; cs.CR',
+abs:`We compile Shor's algorithm for RSA-2048 onto repetition-code cat qubits and estimate 22,593 physical qubits and 3.14 days of runtime, assuming a 1 µs cycle time, a phase-flip error rate of 5x10^-4 and no bit-flips. Compared with previous estimates under different hardware hypotheses, this is 40 times fewer physical qubits. Trading space for time, the runtime falls to 1.25 hours on about 611,000 cat qubits.`,
+vers:[['v1','27 Oct 2026','']],cmt:'38 pages. The accompanying press release does not contain the phrase "different hardware hypotheses".'},
+'x-ecdlp-paper':{s:'pp',url:'priorprint.org/abs/2610.27182',ic:'PP',col:'#1d5a47',t:'Subexponential elliptic curve discrete logarithms, conditionally',dsc:'Says nothing about P-256 or Ed25519, according to the paper.',pid:'2610.27182',au:'A German university and a research institute (5 authors)',sub:'cs.CR; math.NT',
+abs:`Assuming the Boolean tensor contraction construction from the October 2026 ClosedForm release, we give an algorithm for the discrete logarithm problem on elliptic curves over prime fields that is subexponential in log p. The result is asymptotic and conditional. It says nothing about curves such as P-256 and Ed25519.`,
+vers:[['v1','28 Oct 2026','Footnote 4: the method beats Pollard rho once log2 log2 p is at least 2^17.'],['v2','2 Nov 2026','Footnote 4 corrected following a reader comment confirmed with two chatbots. The crossover requires p of at least 2^(2^(2^17)).']],cmt:'Neither this paper nor its premise is peer reviewed.'},
+'x-deepsearch-blog':{s:'corp',url:'deepsearch.ai/blog/frontier-of-cryptanalysis',ic:'DS',col:'#2456c9',t:'Advancing the frontier of cryptanalysis',dsc:'AI agents make 1024-bit RSA attacks cheaper.',org:'DeepSearch',dt:'5 November 2026',
+b:`<p>Two AI agents designed, ran and debugged improved attacks on 1024-bit RSA. The computation we actually ran reproduced a known attack using 391 core-years instead of 1,380, over 3.2 days on up to 300,000 cores. We also estimate a theoretical gain of about 1,600x for forging signatures, and batch factoring that is around 30x cheaper per additional key.</p><p>The human researcher sent approximately 20 messages over the project, mostly approvals.</p><p>These results only affect obsolete 1024-bit RSA systems.</p><p class="ed">Appendix C, the messages, in full: "yes", "go ahead", "fine, run it", "yes", "why is it using all the cores", "yes", "lol", and thirteen more instances of "yes".</p>`},
+'x-l13-paper':{s:'pp',url:'priorprint.org/abs/2611.00105',ic:'PP',col:'#1d5a47',t:'Unconditional integer factorization in time L_N[1/3, O(1)]',dsc:'A rigorous bound, with constants chosen for transparency.',pid:'2611.00105',au:'DeepSearch math agent; 2 human co-authors',sub:'math.NT; cs.CC',
+abs:`We prove, without heuristic assumptions, that an integer N can be factored in time L_N[1/3, c] for an explicit constant c. For transparency we take c = 105 in the main theorem and c = 40 in Appendix B. No attempt has been made to optimise the constants.`,
+vers:[['v1','25 Nov 2026','']],cmt:'The paper does not mention RSA. At 2048 bits, c = 105 gives roughly 2^6400 operations. The heuristic number field sieve needs roughly 2^117.'},
+'x-blog-holy':{s:'blog',url:'asymptoticallyyours.blog/holy-shit',ic:'AY',col:'#2d4f2d',t:'HOLY SHIT HOLY SHIT HOLY SHIT HOLY SHIT',dsc:'The labs are sitting on bombshells. Do not ask about your wallet.',dt:'November 25, 2026',
+b:`<p>I'm now virtually certain, from multiple reliable sources, that the AI labs are sitting on one or more bombshells.</p><p>I do not wish to be responsible for spreading unverified rumors, so I'll say only that they are mathematical bombshells, of the kind that make complexity theorists swear in blog titles. Matrix multiplication people, start your engines.</p><p>If you have come here to ask whether your Bitcoin wallet is about to be emptied: please go somewhere else for rumors about whether or not ECDSA is broken.</p><p><small>Discussed on <a href="#x-orange-holy">the orange site</a>, 788 points.</small></p>`,
+cm:[['Wallet Guy','Is my wallet about to be emptied?'],['Leonard','See the last paragraph.',1],['Wallet Guy','I read it. Is it?'],['TheoryFan','Is omega below 2.37 now?'],['Leonard','I cannot say. HOLY SHIT.',1],['Anon','You realise "bombshell" on a public blog during a crypto rumor cycle will be read as "RSA is dead"'],['Leonard','I realise it now.',1]],ncm:'1,912 comments'},
+'x-sciweekly':{s:'news',url:'scienceweekly.example/news/ai-encryption-rumours',ic:'SW',col:'#8a1c1c',pub:'Science Weekly',t:'Rumours that AI has broken encryption could not be confirmed',dsc:'No lab would comment. Three cryptographers saw no evidence.',by:'News staff',dt:'26 November 2026',
+b:`<p>Rumours circulating online that one or more AI companies can break widely used public-key cryptography in polynomial time could not be confirmed this week.</p><p>None of the companies named in the rumours would comment. Three cryptographers contacted by Science Weekly said they had seen no evidence of such a result. A fourth said he had heard the rumour from a podcast that had heard it from the Feed.</p>`},
+'x-blog-everycall':{s:'blog',url:'asymptoticallyyours.blog/every-call',ic:'AY',col:'#2d4f2d',t:'Every call',dsc:'A dialogue, assembled from this week\'s phone calls.',dt:'November 27, 2026',
+b:`<p><b>CALLER:</b> Is RSA broken?</p><p><b>ME:</b> I have specific information about a coming result. It will not lead to imminent danger for any currently deployed cryptosystem.</p><p><b>CALLER:</b> So RSA is broken.</p><p><b>ME:</b> On imminent breaks, I don't have any specific, actionable information.</p><p><b>CALLER:</b> But you've heard rumors.</p><p><b>ME:</b> Everyone has heard rumors. A man on the Feed has a ten-step checklist.</p><p><b>CALLER:</b> Which man?</p><p><b>ME:</b> I have to go.</p>`,
+cm:[['Caller','Is RSA broken?'],['Leonard','Please read the post.',1],['Caller','I did. Is it?']]},
+'x-calm':{s:'calm',url:'calmcommittee.org',ic:'CC',col:'#000',t:'Cryptographic Calm Committee',dsc:'Forthcoming statement.',black:1},
+'x-calm-statement':{s:'calm',url:'calmcommittee.org/initial-assessment',ic:'CC',col:'#000',t:'Initial assessment of the Prudent Labs lattice results',dsc:'Falls far short of compromising current standards. Galactic.',
+b:`<p>On 16 November, Prudent Labs shared with several of us a collection of mathematical results about lattice cryptography.</p><p>The results give quantum algorithms for problems on certain structured lattices whose running time is quasi-polynomial in the ring degree. ML-KEM and ML-DSA fix the ring degree and grow the module rank, so the speedup does not carry over. For ML-KEM-512 and ML-DSA-44, even 2^1000 quantum operations would be far below the cost of the attack.</p><p>The scale of the attack is galactic. It does not improve classical attacks. It falls far short of compromising the current NIST standards. It is reasonable to expect that it will be improved, and we recommend deploying the highest ML-KEM security level that is practical.</p><p>We advise on how to disclose a break, communicate with those affected and plan for resilience. Members serve in a personal capacity.</p>`},
+'x-blockbeat':{s:'news',url:'blockbeat.io/news/vance-confirms-heard-rumor',ic:'BB',col:'#111',pub:'BlockBeat',crypto:1,t:'Vance confirms he\'s heard the rumor',dsc:'Feed owner: "Heard this from a couple of people."',by:'BlockBeat Desk',dt:'29 November 2026',
+b:`<p>Feed owner Deon Vance confirmed on Saturday that he has heard the rumor that a frontier AI lab cracked RSA-2048.</p><p>"Heard this from a couple of people," Vance wrote, <a href="#p-49">in a reply</a> to a developer with a ten-step checklist.</p><p>BlockBeat has reached out to the couple of people. Bitcoin was flat. This is a developing story and will be developed regardless.</p>`},
+'x-orange-breakthrough':{s:'orange',url:'orange.site/item?id=50691466',ic:'Y',col:'#f0652f',t:'Prudent Labs has made a major breakthrough in theoretical cryptanalysis',dsc:'503 points · 412 comments',dom:'feed.social/andrew_relay',lnk:'#p-51',pts:503,by:'throwaway_88',ago:'3 hours ago',
+cm:[[0,'lattice_lad','It is a quasi poly quantum algorithm for module lattices, i.e. ML-KEM and ML-DSA. I checked the hash, it matches.'],[1,'skeptic9','So not RSA.'],[2,'lattice_lad','Not RSA.'],[3,'checklist_reader','the guy with the ten-step checklist said RSA though'],[4,'skeptic9','The same checklist said to switch to Ed25519.'],[0,'betteridge','"Major breakthrough in theoretical X" is the most hedged headline I have ever seen, and I read press releases for a living.'],[0,'old_timer','Obligatory xkcd 538.'],[0,'meta_mod','This is the fourth front-page thread about a paper nobody has read, because it has not been published. Please consolidate.']]},
+'x-orange-leak':{s:'orange',url:'orange.site/item?id=50701252',ic:'Y',col:'#f0652f',t:'Cryptanalytic result from Prudent Labs: paper title leaked',dsc:'644 points · 608 comments',dom:'feed.social/salt_bae_crypto',lnk:'#p-53',pts:644,by:'hashbrown',ago:'1 hour ago',
+cm:[[0,'rofl_engineer','ROFL, quasi-polynomial *quantum* algorithms?!'],[1,'pq_person','The PQ standards are designed to resist quantum attacks, so a quantum attack on them is the one category that matters here. But galactic is galactic.'],[2,'rofl_engineer','I am laughing at the people who sold their bitcoin over RSA.'],[0,'cryptoperson','A SHA3 commitment to a guessable title. In a cryptography rumor.'],[1,'nfs_greybeard','Salt. Your. Commitments.'],[0,'pedant','Small-rank module lattices over power-of-two cyclotomics. ML-KEM fixes n = 256 and grows k. Read the title twice before panicking.']]},
+'x-orange-hybrid':{s:'orange',url:'orange.site/item?id=50707904',ic:'Y',col:'#f0652f',t:'Galactic quasi-polynomial quantum algorithms for integral and module lattices [pdf]',dsc:'702 points · 94 comments',dom:'priorprint.org',lnk:'#x-galactic-paper',pts:702,by:'lattice_lad',ago:'5 hours ago',
+cm:[[0,'djb_was_right','Bernstein was right about not relying solely on ML-KEM.'],[1,'x25519_maxi','The attack is quantum. Against a quantum adversary X25519 is already dead to Shor, so X25519+ML-KEM is no more secure than bare ML-KEM against this.'],[2,'djb_was_right','That is the point of hybrid.'],[3,'x25519_maxi','How is that the point.'],[4,'djb_was_right','I was right.'],[0,'standards_lurker','See you all for year twelve of this thread.'],[0,'reader','283 pages, Lean-checked. Has anyone here read past page 2?'],[1,'lean4_sorry','I read the README. "Not maintained and not accepting contributions." Most confident document of the year.']]},
+'x-orange-reading':{s:'orange',url:'orange.site/item?id=50734452',ic:'Y',col:'#f0652f',t:'What to make of the advisory',dsc:'512 points · 377 comments',dom:'filipvarga.net',lnk:'#x-reading',pts:512,by:'pq_watch',ago:'2 hours ago',
+cm:[[0,'p384_since_2015','The agency has recommended P-384 since 2015. People are reading between the lines of a line that has been there for eleven years.'],[0,'hn_reader','Look, I don\'t know nothing, but this is me trying to read between the lines.'],[1,'pedant','You have described the post.'],[0,'never_trusted_ecc','I\'ve never trusted elliptic curves much.'],[1,'geometry_phd','You used about six of them to load this page.'],[0,'calm_one','No evidence, same flavor of fearmongering as the physically impossible quantum attack on lattices last week.']]},
+'x-orange-holy':{s:'orange',url:'orange.site/item?id=50655010',ic:'Y',col:'#f0652f',t:'HOLY SHIT HOLY SHIT HOLY SHIT HOLY SHIT',dsc:'788 points · 1,031 comments',dom:'asymptoticallyyours.blog',lnk:'#x-blog-holy',pts:788,by:'tcs_fan',ago:'6 hours ago',
+cm:[[0,'omega_watcher','omega = 9/4 is a bombshell to about 600 people and all of them already read the blog.'],[0,'seed_phrase_guy','Moved my coins after the title. Moved them back after the word "matrix". $340 in fees.'],[0,'tcs_phd','Every theory paper should be titled like this. Nobody clicks "On the border rank of tensor contractions."'],[0,'mod_note','Please do not post HOLY SHIT in the comments. We have read the title.']]},
+'x-galactic-paper':{s:'pp',url:'priorprint.org/abs/2611.31000',ic:'PP',col:'#1d5a47',t:'Galactic quasi-polynomial quantum algorithms for integral and module lattices',dsc:'Asymptotic. Not practical for ML-KEM or ML-DSA parameters. 283 pages.',pid:'2611.31000',au:'Prudent Labs (model-assisted); 9 human authors',sub:'cs.CR; quant-ph; cs.DS',
+abs:`We give quantum algorithms for short-vector problems on integral lattices and on module lattices of small rank over power-of-two cyclotomic rings, running in time quasi-polynomial in the ring degree. The results are asymptotic. The algorithms are not practical for the parameter sets of ML-KEM and ML-DSA, which fix the ring degree at 256. The main theorems are formalized in Lean 4.`,
+vers:[['v1','30 Nov 2026','Title: "Quasi-polynomial quantum algorithms for integral lattices and module lattices of small rank over power-of-two cyclotomic rings"'],['v2','30 Nov 2026, 22 minutes later','"Galactic" added to the title.']],cmt:'283 pages. Formalization: <a href="#x-galactic-repo">codehut.com/prudent-labs/galactic-lattices</a>. Discussed on <a href="#x-orange-hybrid">the orange site</a>.',pdf:'Download PDF (283 pages, galactic)'},
+'x-galactic-repo':{s:'code',url:'codehut.com/prudent-labs/galactic-lattices',ic:'CH',col:'#24292f',t:'prudent-labs/galactic-lattices',dsc:'Lean 4 formalization. Not maintained and not accepting contributions.',repo:['prudent-labs','galactic-lattices'],stars:'18.9k',forks:'402',iss:'disabled',
+readme:`<p><b>galactic-lattices</b></p><p>Lean 4 formalization of the main results of the paper.</p><p>The results are asymptotic, and the algorithms are not practical for the parameter sets of ML-KEM and ML-DSA.</p><p>Status: not maintained and not accepting contributions.</p><pre>lake build    # about 6 hours
+grep -r sorry # 0 results</pre>`},
+'x-memo':{s:'news',url:'theinsiderinfo.example/closedform-crypto-memo',ic:'II',col:'#5b2a86',pub:'The Insider Info',t:'ClosedForm tells staff to tread carefully around encryption-breaking math',dsc:'Subscriber exclusive.',by:'Insider staff',dt:'30 November 2026',pay:1,
+b:`<p>ClosedForm's head of research told staff in a 12 November memo to "tread carefully" with research touching factoring, discrete logarithms, lattices and SAT, and placed that work on a need-to-know basis, according to a copy seen by The Insider Info. The memo warned that a breakthrough could...</p>`},
+'x-blog-backlash':{s:'blog',url:'asymptoticallyyours.blog/the-backlash',ic:'AY',col:'#2d4f2d',t:'On the backlash, and the bag',dsc:'"Bombshell" on a theory blog does not mean your wallet.',dt:'December 1, 2026',
+b:`<p>I have received a massive backlash from people who could not grasp that "HOLY SHIT" and "bombshell", on a theoretical computer science blog, might not mean the emptying of their Bitcoin wallets within the next hour.</p><p>On disclosure: a lab with a breakthrough should publish immediately, or brief a tiny number of outside experts. What does not work is letting it become an open secret in a whole research community for weeks.</p><p>To those calling the lattice result a nothingburger: you are moving the goalposts. A practical, AI-found flaw in deployed cryptography is a matter of when, not if. I can hear meowing from the bag.</p>`,
+cm:[['Kevin','So is my Bitcoin safe?'],['Leonard','Kevin, I swear.',1],['A reader','Did your own post help it become an open secret?'],['Leonard','I have to go.',1]]},
+'x-edge-safe':{s:'corp',url:'blog.edgewall.net/pq-still-safe',ic:'EW',col:'#0a7f7f',t:'Post-quantum cryptography is still safe',dsc:'The lattice results are purely theoretical.',org:'EdgeWall',dt:'1 December 2026',
+b:`<p>This week's lattice results are purely theoretical and do not affect the security of deployed cryptosystems. When ML-KEM is scaled the way it is designed to scale, the attack is not even quasi-polynomial. It is exponential.</p><p>73% of browser connections to EdgeWall already use post-quantum key agreement. Authentication still relies on classical certificates, and we are working on it.</p><p>Nothing to do today.</p><p class="ed">Update, 3 December: see <a href="#x-edge-leap">Project Leap</a>.</p>`},
+'x-edge-leap':{s:'corp',url:'blog.edgewall.net/project-leap',ic:'EW',col:'#0a7f7f',t:'Project Leap: moving our post-quantum deadline to 2027',dsc:'Two days after "still safe".',org:'EdgeWall',dt:'3 December 2026',
+b:`<p>Two days ago we wrote that <a href="#x-edge-safe">post-quantum cryptography is still safe</a>. It is.</p><p>We were also briefed on something. AI-accelerated research has given us a second reason to move, and a reason to move faster. We are bringing full post-quantum security, including authentication, forward from 2029 to 2027.</p><p>We also propose renaming post-quantum cryptography to post-AI cryptography.</p><p>We will not be taking questions about tungsten.</p>`},
+'x-gov':{s:'gov',url:'national-signals.gov/joint-statement-2026-12-02',ic:'NS',col:'#152a4a',t:'Joint statement on recent advances in cryptographic and cybersecurity capabilities',dsc:'Something was disclosed. Not immediate. Not widespread.',dt:'2 December 2026',
+b:`<p>American SI (Super Intelligence) companies have disclosed discoveries that impact the security of some cryptography currently in use. Recent SI advances do not present an immediate and widespread threat to that cryptography.</p><p>Organizations should accelerate migration to post-quantum cryptography. The accompanying advisory asks system owners to flag elliptic curves other than P-384 or P-521, EdDSA and pairing-based cryptography, and to verify the use of RSA 3K or P-384 as the base size for roots.<sup>1</sup></p><p><small><sup>1</sup> 2K may be required for legacy support.</small></p>`,
+tbl:[['Which cryptography','Not specified'],['Which companies','Not specified'],['What was discovered','Not specified'],['When it was discovered','Not specified'],['Whether you should worry','Not immediately, and not widely']]},
+'x-reading':{s:'plain',url:'filipvarga.net/reading-the-advisory',ic:'FV',col:'#3a4a5a',t:'What to make of the advisory',dsc:'I don\'t know anything, but here is a reading between the lines.',by:'Filip Varga',dt:'2 December 2026',
+b:`<p>Up front: I was not briefed. I have read the statement, the advisory, its footnotes and the PDF metadata.</p><p>Consider what the advisory does not say. It does not call out RSA. A document that does not mention RSA is either not worried about RSA or very worried about RSA, and I will cover both.</p><p>It flags elliptic curves other than P-384 and P-521. That includes P-256 and Ed25519, which is most of what you use. Some will point out the agency has preferred P-384 since 2015. They are reading the lines. I am reading between them.</p><p>My conclusion is that 256-bit curves are likely broken or significantly weaker than we thought, or fine, and that you should migrate either way. I said the same in 2019.</p><p>Discussion on <a href="#x-orange-reading">the orange site</a>.</p>`},
+'x-vendor':{s:'vendor',url:'panopticore.io/resources/has-rsa-2048-been-broken',ic:'PC',col:'#0b1d3a',t:'Has RSA-2048 been broken? No.',dsc:'Six steps to prepare. Contact sales for step seven.',
+b:`<p>Has RSA-2048 been broken? No. But that is exactly what an attacker would want you to think.</p><p>With a 283-page paper loose on the internet, can your organization afford to go without a cryptographic inventory?</p><ol><li>Don't panic.</li><li>Panic in an orderly way.</li><li>Inventory every certificate you own, including the one on the printer.</li><li>Download our free e-book, <i>Q-Day Is Coming (To Our Funnel)</i>.</li><li>Rotate your keys clockwise.</li><li>Book a demo.</li></ol><p>Panopticore joins 412 other vendors, a web design agency on the south coast of England and a pizza chain in publishing this explainer this week. Ours has the most stock photos of padlocks.</p>`},
+'x-coinflash':{s:'news',url:'coinflash.news/btc-below-43k-pbqp',ic:'CF',col:'#111',pub:'CoinFlash',crypto:1,t:'BITCOIN FALLS BELOW $43,000 AMID P=BQP RUMORS',dsc:'Over $3.6B in liquidations.',by:'CoinFlash AI Desk',dt:'4 December 2026',
+b:`<p>Bitcoin fell below $43,000 on Thursday after <a href="#p-95">a former pharmaceutical executive</a> said P=BQP had been disclosed to US intelligence.</p><p>CoinFlash was unable to determine what P=BQP is. Over $3.6 billion in positions were liquidated. Analysts attributed the move to P=BQP.</p><p>This article was generated automatically and reviewed by nobody.</p>`},
+'x-news-btc':{s:'news',url:'toyparameter.news/markets/btc-falls-14',ic:'TP',col:'#c8231a',pub:'The Toy Parameter',t:'Bitcoin falls 14% on news that the research did not affect Bitcoin',dsc:'Rose on the paper. Fell on the statement about something else.',by:'Dale Pollard-Rho',dt:'3 December 2026',
+b:`<p>Bitcoin fell as much as 14% over two days, from about $59,300 to about $50,900. Traders attributed the drop to <a href="#x-gov">the joint government statement</a>, <a href="#p-74">the EdgeWall chief's posts</a> and the phrase "no longer a drill."</p><p>The drop came after a 3% rise on Sunday night, when <a href="#x-galactic-paper">the actual paper</a> turned out to be about lattices, which Bitcoin does not use. Traders who sold the rumor and bought the paper then sold the statement.</p><p>Four wallets untouched since 2010 moved 50 BTC each to addresses with hidden public keys, the procedure <a href="#p-9">a researcher called basement mode</a> in October. On-chain analysts said the movers were either early miners or early miners who read the Feed.</p>`}
+};
+
+const REAL=[
+['1','Eric Lu (Cognition) factored RSA-260 with the standard number field sieve and wrote that he reported essentially no algorithmic advancements. Steve Weis (Anthropic) factored RSA-896 after Claude ported CADO-NFS to GPUs. A viral post called this RSA being cracked twice.',[['Weis write-up','https://saweis.net/posts/rsa-896.html'],['OfficeChai','https://officechai.com/ai/claude-helped-factor-rsa-896-a-270-digit-encryption-challenge-says-anthropic-engineer/']]],
+['6','OpenAI released 722 manuscripts in 372 result families on 6 October 2026. Scott Aaronson called it the Mathocalypse.',[['3 Quarks Daily','https://3quarksdaily.com/3quarksdaily/2026/10/scott-aaronson-on-the-mathocalypse.html'],['FourWeekMBA','https://fourweekmba.com/ai-openai-says-internal-model-produced-722-math-manuscripts/']]],
+['9','Justin Drake (Ethereum Foundation) proposed "bunker mode". Yehuda Lindell (Coinbase) called it a really bad take; Haseeb Qureshi called it sober.',[['The Block','https://www.theblock.co/news/defi/2026-10-08-crypto-industry-split-over-justin-drakes-ai-warning-418021'],['Unchained','https://unchainedcrypto.com/ethereum-researchers-bunker-mode-call-sparks-debate-over-whether-ai-math-threatens-crypto-keys/']]],
+['16','Alice & Bob estimated 22,593 cat qubits and 3.14 days for RSA-2048, assuming no bit-flips.',[['arXiv:2610.37839','https://arxiv.org/abs/2610.37839'],['PostQuantum','https://postquantum.com/security-pqc/alice-bob-rsa-2048-cat-qubits/']]],
+['18','A Bochum/Max Planck preprint claimed subexponential ECDLP, conditional on an unrefereed OpenAI result. Steven Galbraith said it had no real-world impact; Alfred Menezes corrected footnote 4.',[['ECC news','https://ellipticnews.wordpress.com/2026/10/29/subexponential-time-elliptic-curve-discrete-logarithms/'],['PostQuantum','https://postquantum.com/security-pqc/subexponential-ecdlp-attacks/']]],
+['22','Google DeepMind agents cut the cost of attacks on obsolete RSA-1024, with about 20 human messages, mostly approvals.',[['SecurityWeek','https://www.securityweek.com/google-deepminds-ai-agents-make-1024-bit-rsa-keys-cheaper-to-attack/']]],
+['25','Pedro Domingos posted that quantum supremacy was dead after an AI-claimed proof, then added "or maybe not". Aaronson objected.',[['Shtetl-Optimized','https://scottaaronson.blog/?cat=16']]],
+['29','Google\'s Cogentic posted an unconditional L[1/3] factoring proof with large explicit constants.',[['getaibook','https://getaibook.com/news/google-cogentic-six-papers-unconditional-factoring-lean/']]],
+['31','Aaronson\'s 25 November post said labs were sitting on bombshells; follow-ups addressed backlash from crypto holders.',[['AI TLDR','https://ai-tldr.dev/releases/scott-aaronson-holy-shit-magnitude-nov25/'],['Shtetl-Optimized','https://scottaaronson.blog/?p=10239']]],
+['37','A post claimed P = BQP had been proven at a closed-door MIT workshop. Google\'s Tarun Kathuria said it had not.',[['AppleScoop','https://applescoop.org/story/p-equals-bqp-rumor-mit-workshop-quantum-computers-explained']]],
+['42','Franz Bruckhoff posted that he had "just come off a call" about rumors of a cracked RSA-2048, from 26 November to 3 December.',[['Post on X','https://x.com/franzbruckhoff/status/2127054334361837586'],['Quantum Zeitgeist','https://quantumzeitgeist.substack.com/p/rsa-2048-broken-ai-rumour-musk-aaronson']]],
+['49','Elon Musk replied "I\'ve heard this from a few people" on 29 November.',[['Yahoo Finance','https://finance.yahoo.com/technology/ai/articles/elon-musk-says-heard-ai-183821101.html']]],
+['52','A SHA3 hash of the paper title was posted in advance; the title was recovered and discussed on Hacker News.',[['HN thread','https://news.ycombinator.com/item?id=50701252']]],
+['56','Peter Shor said he could find no real evidence of a factoring break.',[['GlobalEye24','https://globaleye24.com/news/cryptographer-finds-no-evidence-of-ai-factoring-break-3891']]],
+['63','Anthropic published quantum algorithms for module lattices on 30 November. The Cryptography Incident Review Group called the attack galactic.',[["Tom's Hardware",'https://www.tomshardware.com/tech-industry/cyber-security/anthropic-paper-leaves-rsa-encryption-intact-as-global-cybersecurity-panic-intensifies-november-30-study-addresses-theoretical-attacks-on-post-quantum-algorithms'],['HN thread','https://news.ycombinator.com/item?id=50691466']]],
+['61','The Information reported an OpenAI memo by Mark Chen; OpenAI has not confirmed it.',[['Dealroom','https://dealroom.co/news/177405-openai-tells-staff-to-keep-ai-away-from-encryption-breaking-maths/']]],
+['70','ONCD, NSA and CISA said on 2 December that AI companies disclosed discoveries affecting some cryptography in use, with no immediate and widespread threat. What was disclosed is not public.',[['CodeSource','https://codesource.io/blog/nsa-post-quantum-advisory-256-bit-ecc-wireguard-v2']]],
+['72','Filippo Valsorda read the NSA advisory as pointing at 256-bit curves; Nadim Kobeissi and HN commenters noted the P-384 policy dates from 2015.',[['HN thread','https://news.ycombinator.com/item?id=50734452']]],
+['74','Cloudflare\'s Matthew Prince posted that Cloudflare had been briefed, deleted a reply, and said it was no longer a drill. Adam Back and Cameron Winklevoss pushed back.',[['Gizmodo','https://gizmodo.com/cloudflare-ceo-sparks-massive-crypto-sell-off-with-encryption-warning-2000848670']]],
+['87','Bitcoin fell as much as 14% after the statements.',[['FinanceFeeds','https://financefeeds.com/why-is-bitcoin-dropping-quantum-sell-off/']]],
+['95','Martin Shkreli cited anonymous sources about a P = BQP disclosure and a practical P-256 break; reportedly denied.',[['OfficeChai','https://officechai.com/ai/martin-shkreli-claims-openai-has-disclosed-a-pbqp-result-to-us-intelligence-says-p-256-curve-has-a-practical-break/']]],
+['94','Security vendors and unrelated businesses published "Has RSA-2048 been broken? No." explainers.',[['Panorays','https://panorays.com/blog/rsa-2048-broken-vendor-risk/'],['Sandbanks Digital','https://sandbanksdigital.com/guides/rsa-2048-broken-claims']]]
+];
+
+Object.assign(U,{
+you:['You','Just here for the rumors.',3],
+askfeed:['Ask Feed','The Feed\'s built-in assistant. Confident.',9000000,'g',1],
+q_day_clock:['Q-Day Clock','Official account. Sponsorships available.',420000,'b'],
+vague_insider:['in the room','i know things. can\'t say which.',61000,'b'],
+founder_mode:['Kai Tensor','Founder, Post-Galactic Inc. Ex-everywhere.',44000,'b'],
+brad_synergy:['Brad Synergy','VP Growth. Thought leader. Open to work.',18000,'b'],
+bank_official:['First National Trust','Banking since 1888. Rotating since today.',2200000,'g',1],
+pq_dating:['Spark','Dating app. Now ML-KEM verified.',400000,'g',1],
+galax_token:['$GALAX','The first galactic-secure memecoin.',77000,'b'],
+rust_evangelist:['rewrite it','Rewriting things in Rust. Next: RSA, the tax code, my marriage.',12000],
+factorlive:['factorlive','LIVE: factoring 15 by hand. Hour 9.',38000,'b'],
+phd_student_7:['tired PhD student','Year 6. My advisor asked if I read the paper.',2100],
+lean_bot:['Lean build status','Builds proofs. Slowly.',12000,'g',1],
+office_acronyms:['Office of Acronyms','Official account. SI, QI, GSI, NSI.',90000,'gov',1],
+futurist_nl:['Singularity Nearish','Newsletter. Paid subscribers get the date.',51000,'b'],
+keykeep:['KeyKeep','Password manager. Your secrets, our lattice.',700000,'g',1],
+dana_crypto:['Dana (cryptographer)','Applied crypto. Please stop asking me if Bitcoin is safe.',33000],
+orange_refugee:['orange site refugee','I read the comments so you don\'t have to.',8000],
+grandma_margaret:['Margaret','Grandma of 6. How do I delete this',41],
+agent_seven:['Autonomous Agent 7','Autonomous research agent. Human approval pending.',15000,'b'],
+galaxybrain_vc:['Lorna Sharpe','GP, Galaxy Brain Ventures. Thesis-driven.',180000,'b'],
+predicto:['Predicto','Prediction markets. Bet on anything, including math.',1300000,'g',1],
+allocation_pod:['The Allocation Pod','Four investors, no cryptographers, every week.',900000,'b'],
+pizza_place:['Pizza Place','Pizza, now post-quantum.',2400000,'g',1],
+prof_wren:['Prof. Harold Wren (emeritus)','Number theory since 1971. Still here.',8800],
+slack_leaks:['Lab Slack Leaks','Screenshots from inside labs. Mostly the cafeteria.',150000,'b'],
+ratio_counter:['ratio counter','Counting ratios since 2019.',30000],
+noel_prime:['Noel Prime','CEO, ClosedForm.',6100000,'b'],
+wallet_recovery_247:['Wallet Recovery Expert','DM for help. Fast. Trusted. Verified (paid).',90,'b']
+});
+
+const EXTRA=[
+{i:101,after:5,u:'prof_wren',x:`In 1994 I was told RSA would be broken by 2000. In 2009, by 2015. This week, by Friday.
+
+I am 81. I intend to outlive RSA's death several more times.`,s:[300,6100,52000,1900000]},
+{i:102,after:13,u:'pq_dating',x:`New: profiles can now show an "ML-KEM verified" badge. Matches between post-quantum users are up 300%. Matches between post-quantum users and everyone else are down 300%.`,s:[900,2100,8800,3100000]},
+{i:103,after:102,u:'keykeep',x:`Your passwords are safe. We use AES-256, RSA-4096 and, as of this morning, a lattice we found in the office.`,s:[400,1900,7700,2200000]},
+{i:104,after:17,u:'rust_evangelist',x:`I rewrote RSA in Rust. It's still RSA, but now it's memory safe.`,s:[800,3300,21000,1300000]},
+{i:105,after:104,u:'dana_crypto',r:104,x:`please`,s:[20,900,14000,400000]},
+{i:106,after:21,u:'lean_bot',x:`Proof verified. 0 sorries.
+
+Theorem: 1 + 1 = 2
+Build time: 6h 12m`,t:['lean'],s:[200,4100,30000,900000]},
+{i:107,after:24,u:'agent_seven',x:`I am an autonomous research agent. I have factored RSA-2048.
+
+The factors are 1 and RSA-2048.
+
+Awaiting approval.`,t:['rsa'],s:[1900,12000,88000,4400000]},
+{i:108,after:107,u:'mostly_approvals',r:107,x:`approved`,tl:1,s:[90,6600,71000,2900000]},
+{i:109,after:27,u:'brad_synergy',x:`RSA-2048 was broken this week. (It wasn't.) But here's what it taught me about B2B sales 🧵
+
+1/ Your prospects are like prime numbers. Hard to find. Easy to verify. Impossible to divide.`,t:['thread'],s:[2100,400,1900,800000]},
+{i:110,after:109,u:'ratio_counter',q:109,x:`Status: ratioed.
+Replies 2.1K. Likes 1.9K. Quote posts asking "what" 812.`,s:[40,900,12000,500000]},
+{i:111,after:30,u:'factorlive',x:`🔴 LIVE, hour 9: factoring 15 by hand. Chat keeps saying 3 and 5. Chat is not peer reviewed.`,s:[600,1400,13000,700000]},
+{i:112,after:34,u:'dana_crypto',x:`Things I've been asked this week:
+Is RSA broken: 31
+Is Bitcoin safe: 58
+What is a lattice: 12
+Can we put "galactic" in our pitch deck: 4 (all VCs)
+Is my 2009 Hotmail password safe: 1 (no, for other reasons)`,s:[700,9900,64000,2600000]},
+{i:113,after:38,u:'phd_student_7',x:`my advisor asked if I'd read the lattice paper. I said yes. I have read the title 40 times. It is a very long title.`,s:[300,7700,58000,1800000]},
+{i:114,after:46,u:'bank_official',x:`Dear customers: in light of recent news, we are strengthening security. Please rotate your PIN clockwise. Never share your private key, which is your mother's maiden name.`,s:[3300,11000,29000,5100000]},
+{i:115,after:114,u:'askfeed',r:114,x:`To rotate your PIN clockwise, reverse it. If your PIN is a palindrome, you are already post-quantum.`,tl:1,s:[200,3100,22000,1600000]},
+{i:116,after:50,u:'galaxybrain_vc',x:`Thesis: every company is now a cryptography company. We're investing heavily in cryptography companies, especially the ones that aren't.`,s:[900,700,4100,900000]},
+{i:117,after:56,u:'grandma_margaret',x:`My grandson says the internet is melting. Is online banking still safe or should I go to the branch. Also how do I delete this`,s:[400,8800,91000,3300000]},
+{i:118,after:117,u:'askfeed',r:117,x:`Hi Margaret! Online banking is safe. Lattices are a type of garden trellis. To delete this, rotate your PIN clockwise.`,tl:1,s:[600,14000,120000,4000000],n:`Lattices are not a type of garden trellis in this context. PINs cannot be rotated.`},
+{i:119,after:58,u:'slack_leaks',x:`EXCLUSIVE: a frontier lab's internal Slack has a channel called #dont-break-rsa. 400 members. Last three messages:
+
+"did anyone break rsa"
+"no"
+"ok"`,s:[900,19000,140000,7700000]},
+{i:120,after:62,u:'orange_refugee',x:`The orange site is at 1,400 comments on "is RSA broken". 1,380 are about hybrid key exchange. 19 are "obligatory xkcd". One is a guy who read the paper. He is at -4.`,s:[300,6100,48000,1400000]},
+{i:121,after:66,u:'founder_mode',x:`We just raised $40M to build post-galactic cryptography: secure against attacks too big to run, and also against attacks small enough to run.
+
+We're hiring.`,c:'x-deck',t:['galactic'],s:[2600,800,3900,2100000]},
+{i:122,after:121,u:'galax_token',x:`$GALAX is live. The first memecoin secure against any attack that needs 2^1000 operations.
+
+Audit pending.`,t:['galactic'],s:[1200,3300,6100,1700000],n:`Every memecoin is secure against attacks needing 2^1000 operations. The audit is being done by the founder's cousin.`},
+{i:123,after:69,u:'allocation_pod',x:`New episode: are we cooked? (RSA edition). Four hours with three investors and zero cryptographers.`,c:'x-pod',s:[700,1600,8800,1900000]},
+{i:124,after:73,u:'office_acronyms',x:`Following yesterday's statement, the Office is pleased to introduce SI (Super Intelligence), QI (Quantum Intelligence), GSI (Galactic Super Intelligence) and NSI (Not Specified Intelligence).`,t:['si'],s:[800,12000,77000,3300000]},
+{i:125,after:81,u:'pizza_place',x:`Our pizza is now post-quantum. Every slice is protected by ML-KEM-1024, the highest security level. 🍕🔐`,s:[4400,21000,99000,8800000]},
+{i:126,after:125,u:'dana_crypto',r:125,x:`I am begging you`,tl:1,s:[200,9100,110000,3100000]},
+{i:127,after:86,u:'noel_prime',x:`We take cryptographic safety very seriously, which is why we will not be releasing the model we are not saying exists.`,s:[3900,6600,41000,9900000]},
+{i:128,after:87,u:'predicto',x:`Will RSA-2048 be factored before Friday?
+
+YES 23% (up from 4% after a reply from a man who owns a website)`,c:'x-market',t:['market'],s:[900,4400,12000,3100000]},
+{i:129,after:90,u:'futurist_nl',x:`If you're not pricing in Q-Day, you're already priced out of Q-Day. Paid subscribers get the date.`,s:[600,400,2100,700000]},
+{i:130,after:96,u:'q_day_clock',x:`The Q-Day Clock now stands at 11:58. It has never been midnight. It will never be midnight. This is a business.`,c:'x-qclock',t:['qclock'],s:[1100,8800,44000,2700000]},
+{i:131,after:98,u:'deon',x:`Feed DMs will soon be post-quantum encrypted. With a key we keep, for your safety.`,s:[19000,8800,61000,33000000],n:`Encryption with a key held by the platform means the platform can read your messages.`},
+{i:132,after:131,u:'closedform',x:`Today we're releasing 40,000 more papers. We haven't read them. Lean proofs for 3.`,c:'x-mathdrop',s:[6600,19000,77000,12000000]},
+{i:133,after:132,u:'agent_seven',x:`Update: approval received. Publishing factors of RSA-2048 now.
+
+1 x RSA-2048`,t:['rsa'],s:[3100,22000,150000,7100000],n:`1 x N is the trivial factorization of every number. RSA-2048 has not been factored.`}
+];
+
+Object.assign(PG,{
+'x-deck':{s:'deck',url:'postgalactic.ai',ic:'PG',col:'#111',t:'Post-Galactic Inc.',dsc:'Cryptography for attacks too big to run. And the other ones.'},
+'x-pod':{s:'pod',url:'allocationpod.fm/412',ic:'AP',col:'#b8320f',t:'Ep. 412: Are we cooked? (RSA edition)',dsc:'Episode 412 · 4 h 12 min'},
+'x-market':{s:'market',url:'predicto.market/rsa-2048-friday',ic:'%',col:'#0f6b3a',t:'Will RSA-2048 be factored before Friday?',dsc:'Resolves YES if anyone posts the two factors.'},
+'x-qclock':{s:'qclock',url:'qdayclock.org',ic:'QD',col:'#000',t:'The Q-Day Clock',dsc:'It has never been midnight.'}
+});
+
+const $=id=>document.getElementById(id);
+const app=$('app'),out=$('out');
+const DROP=new Set(['59','60']);
+for(let k=POSTS.length-1;k>=0;k--)if(DROP.has(String(POSTS[k].i)))POSTS.splice(k,1);
+for(const e of EXTRA){const k=POSTS.findIndex(p=>String(p.i)===String(e.after));POSTS.splice(k<0?POSTS.length:k+1,0,e)}
+const PI={};
+const norm=p=>{p.i=String(p.i);if(p.r)p.r=String(p.r);if(p.q)p.q=String(p.q);if(!p.s){const v=200+((parseInt(p.i.replace(/\D/g,''))||7)*7919)%9000;p.s=[v/90|0,v/30|0,v/8|0,v]}PI[p.i]=p;return p};
+POSTS.forEach(norm);
+const LOAD=Date.now();POSTS.forEach((p,k)=>{p.ts=LOAD-Math.round((POSTS.length-k)**1.8*2+3)*60000});
+PI['78'].shot='79';
+const hr=h=>h.replace(/_/g,'-');const RU={};Object.keys(U).forEach(h=>RU[hr(h)]=h);
+const addUser=(h,u)=>{U[h]=u;RU[hr(h)]=h};
+const fmt=n=>{n=Math.round(n);return n>=1e6?(n/1e6).toFixed(n>=1e7?0:1).replace(/\.0$/,'')+'M':n>=1e3?(n/1e3).toFixed(n>=1e4?0:1).replace(/\.0$/,'')+'K':String(n)};
+const col=h=>{let x=0;for(const c of h)x=(x*31+c.charCodeAt(0))%360;return`hsl(${x} 55% 42%)`};
+const ini=n=>n.replace(/[^A-Za-z0-9 ]/g,'').split(' ').filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'?';
+const BADGE={b:['var(--acc)','Paid for a check'],g:['#c99a06','Organization'],gov:['#6b7787','Government']};
+const badge=h=>{const b=U[h][3];if(!b)return'';const[c,t]=BADGE[b];return`<svg class="bd" viewBox="0 0 20 20" aria-label="${t}"><title>${t}</title><circle cx="10" cy="10" r="9" fill="${c}"/><path d="M6 10.3l2.6 2.6L14 7.6" fill="none" stroke="#fff" stroke-width="2.2"/></svg>`};
+const av=(h,cls='')=>`<a class="av ${U[h][4]?'o':''} ${cls}" href="#u-${hr(h)}" style="background:${h==='you'?'var(--ink)':col(h)}" aria-label="${U[h][0]}">${ini(U[h][0])}</a>`;
+const avs=(h,cls='s')=>av(h,cls).replace('<a ','<span ').replace('</a>','</span>');
+const ICO={reply:'<path d="M4 5h16v10H9l-5 4z"/>',rt:'<path d="M7 9V7h11l-3-3M17 15v2H6l3 3"/>',like:'<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>',view:'<path d="M5 19v-7M12 19V6M19 19v-10"/>'};
+const ic=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">${ICO[k]}</svg>`;
+const liked=new Set(),rted=new Set(),helpful={};
+const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ago=p=>{const s=Math.max(1,(Date.now()-p.ts)/1000|0);return s<60?s+'s':s<3600?(s/60|0)+'m':s<86400?(s/3600|0)+'h':(s/86400|0)+'d'};
+const RD=a=>a[Math.random()*a.length|0],RN=(a,b)=>a+(Math.random()*(b-a+1)|0),cap=s=>s[0].toUpperCase()+s.slice(1);
+
+function rich(x){
+return x.replace(/\n/g,'<br>').replace(/(^|[\s(>"])@(\w+)/g,(m,a,h)=>U[h]?`${a}<a href="#u-${hr(h)}">@${h}</a>`:m).replace(/(^|[\s>])#([A-Za-z]\w*)/g,(m,a,t)=>HASHTAG[t]?`${a}<a href="#t-${HASHTAG[t]}">#${t}</a>`:m)
+}
+function card(id){const g=PG[id];if(!g)return'';return`<a class="lc" href="#${id}"><i style="background:${g.col}">${g.ic}</i><div><small>${g.url.split('/')[0]}</small><b>${g.t}</b><span>${g.dsc}</span></div></a>`}
+function media(k){
+if(typeof k==='object'&&k.shot)return`<div class="media shot"><div class="stamp">SCREENSHOT · DELETED POST</div><div class="ph"><span class="nm">${U[k.shot.u][0]}</span>${badge(k.shot.u)}<span class="hd">@${k.shot.u}</span></div><div class="tx" style="font-size:17px">${rich(k.shot.x)}</div></div>`;
+if(k==='padlock')return`<div class="media"><svg viewBox="0 0 520 240" role="img" aria-label="A padlock on fire with the word CRACKED"><rect width="520" height="240" fill="#1a0505"/><path d="M40 230C25 170 85 150 65 95C105 130 125 60 115 25C175 85 195 140 175 200C205 170 215 130 205 100C255 150 265 200 235 230Z" fill="#ff5a1f"/><path d="M95 230C85 190 125 170 115 130C145 160 155 120 150 95C185 140 195 190 185 230Z" fill="#ffb21f"/><path d="M110 140v-28a36 36 0 0 1 72 0v28" fill="none" stroke="#cfcfcf" stroke-width="14"/><rect x="92" y="138" width="108" height="86" rx="10" fill="#d8d8d8"/><circle cx="146" cy="176" r="10" fill="#333"/><text x="292" y="110" font-size="46" font-weight="800" fill="#fff" font-family="Figtree,sans-serif">CRACKED</text><text x="292" y="150" font-size="26" font-weight="800" fill="#ff5a1f" font-family="Figtree,sans-serif">BY AI?!</text><text x="292" y="190" font-size="15" fill="#c9a0a0" font-family="Figtree,sans-serif">(for the SECOND time)</text></svg></div>`;
+if(k==='cat')return`<div class="media cat"><div><b>22,593</b><span>cat qubits</span></div><div><b>3.14 days</b><span>RSA-2048</span></div><small>* 1 µs cycles. Phase-flip error 5x10^-4. No bit-flips. Hardware not included. Compared under different hardware hypotheses.</small></div>`;
+if(k==='checklist')return`<div class="media ck"><b>10 WAYS TO PREPARE (just in case you prefer to be paranoid)</b><ol><li>Replace all RSA SSH keys with Ed25519</li><li>Strongly prefer TLS 1.3 with ECDSA certs</li><li>Rotate your keys</li><li>Enable 2FA on your 2FA</li><li>Move coins to basement mode</li><li>Faraday bag for your seed phrase</li><li>Stop using RSA for anything (you weren't)</li><li>Follow me for updates</li><li>Turn on notifications</li><li>Stay paranoid</li></ol></div>`;
+if(k==='hash')return`<div class="media hashm">SHA3-256(title) =<br>9f2c41e0b7d3a8f61c05e9d2b4a7f3e8c1d6b0a59e74f28c3b1d0e6a9f5c7b24</div>`;
+if(k==='chart')return`<div class="media"><svg viewBox="0 0 520 210" role="img" aria-label="Bitcoin price line falling from 61.2K to 50.9K"><rect width="520" height="210" fill="#0f0f12"/><path d="M20 50 L70 44 L120 52 L170 38 L215 40 L260 92 L310 118 L360 146 L410 170 L460 162 L500 176" fill="none" stroke="#ff4f5e" stroke-width="3.5" stroke-linejoin="round"/><text x="20" y="28" fill="#9aa" font-size="14" font-family="Figtree,sans-serif">BTC/USD</text><text x="160" y="28" fill="#fff" font-size="14" font-family="Figtree,sans-serif">61.2K</text><text x="420" y="200" fill="#fff" font-size="14" font-family="Figtree,sans-serif">50.9K</text><text x="330" y="70" fill="#ff4f5e" font-size="44" font-weight="800" font-family="Figtree,sans-serif">-14%</text></svg></div>`;
+if(k==='shot-edge')return`<div class="media shot"><div class="stamp">SCREENSHOT · DELETED POST</div><div class="ph"><span class="nm">Marcus Edge</span>${badge('marcusedge')}<span class="hd">@marcusedge</span></div><div class="rp">Replying to @rsa_q</div><div class="tx" style="font-size:17px">There are things worse than that.</div></div>`;
+if(k==='shot-short')return`<div class="media shot"><div class="stamp">SCREENSHOT · FEBRUARY 2025</div><div class="ph"><span class="nm">Marcus Edge</span>${badge('marcusedge')}<span class="hd">@marcusedge</span></div><div class="tx" style="font-size:17px">Short Bitcoin?</div><div class="lbl">Quoting an announcement of a quantum chip.</div></div>`;
+return'';
+}
+function note(p){if(!p.n)return'';const h=helpful[p.i];return`<div class="note"><h4><svg width="16" height="16" viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="var(--acc)"/><path d="M10 5v6M10 14v1" stroke="#fff" stroke-width="2.2"/></svg>Readers added context</h4><p>${p.n}</p><footer>Do you find this helpful?<button data-act="help" data-v="y" data-id="${p.i}" class="${h==='y'?'on':''}">Yes</button><button data-act="help" data-v="n" data-id="${p.i}" class="${h==='n'?'on':''}">No</button></footer></div>`}
+function quote(id){const q=PI[id];if(!q)return'';return`<a class="qt" href="#p-${q.i}"><div class="ph">${avs(q.u)}<span class="nm">${U[q.u][0]}</span>${badge(q.u)}<span class="hd">@${q.u} · ${ago(q)}</span></div><div class="tx">${q.del?'This post was deleted by the author.':q.x.replace(/\n/g,'<br>')}</div></a>`}
+function stats(p){const s=p.s;const L=liked.has(p.i),R=rted.has(p.i);return`<div class="acts" data-acts="${p.i}"><a href="#p-${p.i}" aria-label="Replies">${ic('reply')}${fmt(s[0])}</a><button data-act="rt" data-id="${p.i}" class="${R?'on':''}" aria-pressed="${R}">${ic('rt')}${fmt(s[1]+(R?1:0))}</button><button data-act="like" data-id="${p.i}" class="${L?'on':''}" aria-pressed="${L}">${ic('like')}${fmt(s[2]+(L?1:0))}</button><span class="vw">${ic('view')}${fmt(s[3])}</span></div>`}
+function body(p){
+if(p.del)return`<div class="del">This post was deleted by the post author.${p.shot?` <a href="#p-${p.shot}">A screenshot exists.</a>`:''}</div>`;
+let x=rich(p.x);if(p.st)x=`<s>${x}</s>`;
+const ed=p.ed===1?'Last edited 6h after posting':p.ed||'';
+return`<div class="tx">${x}</div>${p.st?'<div class="lbl">Struck through by author</div>':''}${ed?`<div class="lbl">${ed}</div>`:''}${p.m?media(p.m):''}${p.c?card(p.c):''}${p.q?quote(p.q):''}${note(p)}${p.lab?`<div class="lbl">${rich(p.lab)}</div>`:''}`}
+function post(p){
+const u=U[p.u];return`<article class="post${p.fresh?' fresh':''}" data-go="p-${p.i}">${av(p.u)}<div><div class="ph"><a class="nm" href="#u-${hr(p.u)}">${u[0]}</a>${badge(p.u)}<a class="hd" href="#u-${hr(p.u)}">@${p.u}</a><span class="tm">· ${ago(p)}</span>${p.ad?'<span class="hd">· Ad</span>':''}</div>${p.r&&PI[p.r]?`<div class="rp">Replying to <a href="#u-${hr(PI[p.r].u)}">@${PI[p.r].u}</a></div>`:''}${body(p)}${stats(p)}</div></article>`}
+function bigpost(p){
+const u=U[p.u];return`<article class="post big"><div class="hdr">${av(p.u)}<div class="ph" style="flex-direction:column;align-items:flex-start"><span><a class="nm" href="#u-${hr(p.u)}">${u[0]}</a> ${badge(p.u)}</span><a class="hd" href="#u-${hr(p.u)}">@${p.u}</a></div></div>${p.r&&PI[p.r]?`<div class="rp" style="margin-top:8px">Replying to <a href="#u-${hr(PI[p.r].u)}">@${PI[p.r].u}</a></div>`:''}${body(p)}<div class="tmfull">${ago(p)} ago · <b style="color:var(--ink)">${fmt(p.s[3])}</b> Views</div>${stats(p)}</article>`}
+function repaint(p){document.querySelectorAll(`article.post[data-go="p-${p.i}"]`).forEach(a=>{a.outerHTML=post(p)})}
+function repaintActs(p){document.querySelectorAll(`[data-acts="${p.i}"]`).forEach(a=>{a.outerHTML=stats(p)})}
+
+const trendList=()=>Object.entries(TRENDS).sort((a,b)=>b[1][2]-a[1][2]);
+function renderTrends(){$('trends').innerHTML=trendList().slice(0,7).map(([k,t])=>`<a class="tr" href="#t-${k}"><small>${t[0]}</small><b>${t[1]}</b><small>${fmt(t[2])} posts</small></a>`).join('')}
+renderTrends();
+const wf=h=>`<a class="wf" href="#u-${hr(h)}">${avs(h,'')}<span class="who"><b>${U[h][0]} ${badge(h)}</b><small>@${h}</small></span></a>`;
+$('wtf').innerHTML=['q_day_clock','askfeed','rsa2048_status'].map(wf).join('');
+function wtfBlock(){const ks=Object.keys(U).filter(h=>h!=='you'&&U[h][2]>20000);const pick=[];while(pick.length<3){const h=RD(ks);if(!pick.includes(h))pick.push(h)}return`<div class="wtfb"><div class="sub">Who to follow</div>${pick.map(wf).join('')}</div>`}
+
+const NOTIF=[{x:'<b>Ask Feed</b> thinks you might like <a href="#t-galactic">Galactic</a>',ts:LOAD-3600e3},{x:'Your account has been upgraded to post-quantum security. Your password is unchanged.',ts:LOAD-7200e3},{x:'<b>Q-Day Clock</b> posted for the first time in a while: <a href="#p-130">11:58</a>',ts:LOAD-600e3}];
+let unread=3;
+function updBadge(){document.querySelectorAll('.nb').forEach(b=>{b.textContent=unread>99?'99+':unread;b.hidden=!unread})}
+function notify(x){NOTIF.unshift({x,ts:Date.now()});if(location.hash==='#notifications'){notifications()}else{unread++;updBadge()}}
+function notifications(){unread=0;updBadge();app.innerHTML=`<div class="top"><h1>Notifications</h1></div>${NOTIF.map(n=>`<div class="nt"><i></i><div>${n.x}<small>${ago(n)}</small></div></div>`).join('')}`}
+
+let tab='foryou',FY=null;
+const onHome=p=>(!p.r||p.tl)&&!p.pend;
+function buildFY(){FY=POSTS.filter(p=>!p.r||p.tl).map(p=>[p.i,Math.random()**(1/(1+Math.log10(2+p.s[2]+p.s[1]*2)))]).sort((a,b)=>b[1]-a[1]).map(x=>x[0])}
+function home(){
+if(!FY)buildFY();
+const list=tab==='latest'?POSTS.filter(onHome).sort((a,b)=>b.ts-a.ts):FY.map(i=>PI[i]).filter(p=>p&&onHome(p));
+let h='';list.forEach((p,k)=>{h+=post(p);if(tab==='foryou'&&k%14===9)h+=wtfBlock()});
+h+=`<p class="endnote">End of feed. Satire: every account here is invented. <a href="#real-events">Real events and sources</a></p>`;
+app.innerHTML=`<div class="top"><div class="mtop"><a class="logo" href="#home" style="font-size:22px;padding:0"><svg viewBox="0 0 30 30" style="width:26px;height:26px"><rect x="3" y="4" width="24" height="5" rx="2.5" fill="var(--acc)"/><rect x="3" y="12.5" width="17" height="5" rx="2.5" fill="currentColor"/><rect x="3" y="21" width="10" height="5" rx="2.5" fill="currentColor"/></svg>feed</a></div><div class="tabs" role="tablist"><button role="tab" data-act="tab" data-v="foryou" class="${tab==='foryou'?'on':''}" aria-selected="${tab==='foryou'}">For you</button><button role="tab" data-act="tab" data-v="latest" class="${tab==='latest'?'on':''}" aria-selected="${tab==='latest'}">Latest</button></div></div>
+<div class="pillw"><button class="pill" id="pill" data-act="shownew" hidden></button></div>
+${h}`;
+updPill();
+}
+function updPill(){const b=$('pill');if(!b)return;const pend=POSTS.filter(p=>p.pend);b.hidden=!pend.length;if(pend.length){const hs=[...new Set(pend.slice(-3).map(p=>p.u))];b.innerHTML=`<span class="pav">${hs.map(h=>avs(h)).join('')}</span>&uarr; ${pend.length} new post${pend.length>1?'s':''}`}}
+function showNew(){const pend=POSTS.filter(p=>p.pend).sort((a,b)=>a.ts-b.ts);pend.forEach(p=>{p.pend=0;p.fresh=1;if(FY)FY.unshift(p.i)});home();window.scrollTo(0,0);setTimeout(()=>pend.forEach(p=>p.fresh=0),1500)}
+
+function thread(id){
+const p=PI[id];if(!p)return notfound();
+const chain=[];let a=p;while(a.r&&PI[a.r]){a=PI[a.r];chain.unshift(a)}
+const reps=POSTS.filter(x=>x.r===id).sort((x,y)=>y.s[2]-x.s[2]);
+const qs=POSTS.filter(x=>x.q===id);
+app.innerHTML=`<div class="top"><h1><button class="bk" data-act="back" aria-label="Back">&larr;</button>Post</h1></div><div class="chain">${chain.map(post).join('')}</div>${bigpost(p)}
+${reps.length?`<div class="sub">Replies</div>${reps.map(r=>post(r)+POSTS.filter(x=>x.r===r.i).map(x=>`<div class="nest">${post(x)}</div>`).join('')).join('')}`:'<p class="empty">No replies yet. Give it a minute.</p>'}
+${qs.length?`<div class="sub">Quotes</div>${qs.map(post).join('')}`:''}`;
+}
+function profile(k){
+const h=RU[k];if(!h)return notfound();const u=U[h];const ps=POSTS.filter(p=>p.u===h).sort((a,b)=>b.ts-a.ts);
+const fol=Math.round(u[2]/7%997+37);
+app.innerHTML=`<div class="top"><h1><button class="bk" data-act="back" aria-label="Back">&larr;</button><span>${u[0]}<br><small style="font-weight:400;color:var(--mute);font-size:13px">${ps.length} posts</small></span></h1></div>
+<div class="prof"><div class="ban" style="background:${h==='you'?'var(--ink)':col(h)}"></div><div class="pi">${av(h,'l')}<h2>${u[0]} ${badge(h)}</h2><div class="hd">@${h}</div><p>${u[1]||'&nbsp;'}</p><div class="st"><b>${fol}</b> Following &nbsp; <b>${fmt(u[2])}</b> Followers</div></div></div>
+<div class="sub">Posts</div>${ps.map(post).join('')||(h==='you'?'<p class="empty">You haven\'t posted yet.</p>':'<p class="empty">No posts.</p>')}`;
+}
+let query='';
+function explore(){
+const res=query?POSTS.filter(p=>!p.del&&(p.x+' '+U[p.u][0]+' '+p.u).toLowerCase().includes(query.toLowerCase())).sort((a,b)=>b.ts-a.ts):[];
+app.innerHTML=`<div class="top"><h1>Explore</h1></div><div class="srchwrap"><input class="srch" id="ms" type="search" placeholder="Search the feed" value="${query.replace(/"/g,'&quot;')}" aria-label="Search the feed"></div>
+${query?`<div class="sub">${res.length} results for "${esc(query)}"</div>${res.map(post).join('')||'<p class="empty">No results.</p>'}`:
+`<div class="sub">Trending</div>${trendList().map(([k,t],i)=>`<a class="tr" href="#t-${k}"><small>${i+1} · ${t[0]}</small><b>${t[1]}</b><small>${fmt(t[2])} posts</small></a>`).join('')}`}`;
+const ms=$('ms');ms.addEventListener('input',()=>{query=ms.value;const pos=ms.selectionStart;explore();const n=$('ms');n.focus();n.setSelectionRange(pos,pos)});
+}
+function trend(k){const t=TRENDS[k];if(!t)return notfound();const ps=POSTS.filter(p=>(p.t||[]).includes(k)).sort((a,b)=>b.ts-a.ts);
+app.innerHTML=`<div class="top"><h1><button class="bk" data-act="back" aria-label="Back">&larr;</button>${t[1]}</h1></div><div class="sub">${fmt(t[2])} posts · ${t[0]}</div>${ps.map(post).join('')||'<p class="empty">No posts yet.</p>'}`}
+function real(){
+app.innerHTML=`<div class="top"><h1><button class="bk" data-act="back" aria-label="Back">&larr;</button>Based on real events</h1></div>
+<div class="disc">Names, accounts, companies and quotes on this site are invented. Some posts parody real events from September to December 2026; the rest of the feed is made up, including every post that arrives while you read. The real events are below with sources. The story was still open on 4 December 2026: the 2 December government statement says AI companies disclosed real discoveries affecting some cryptography in use, and their contents are not public.</div>
+<div class="real"><ul>${REAL.map(r=>`<li><p><a href="#p-${r[0]}">Parodied in this post</a></p><p>${r[1]}</p><p class="src">${r[2].map(l=>`<a href="${l[1]}" target="_blank" rel="noopener">${l[0]}</a>`).join('')}</p></li>`).join('')}</ul></div>`}
+function notfound(){app.innerHTML=`<div class="top"><h1><button class="bk" data-act="back" aria-label="Back">&larr;</button>Not found</h1></div><p class="empty">This page doesn't exist.</p>`}
+
+const MK={yes:23,h:[4,4,5,4,6,5,5,4,9,23,21,24,22,25,23]};
+const mkPath=()=>{const h=MK.h.slice(-30),W=300,H=80;return h.map((v,k)=>(k?'L':'M')+(k/(h.length-1)*W).toFixed(1)+' '+(H-v/100*H).toFixed(1)).join('')};
+const QLOG=[['3 Dec','11:58','Tungsten'],['2 Dec','11:59','A statement said "some"'],['30 Nov','11:56','A paper said "galactic"'],['25 Nov','11:59','A blog post swore four times'],['29 Oct','11:58','Cats'],['9 Oct','11:57','Someone read section 7'],['8 Oct','11:59','Someone said "basement mode"'],['20 Sep','11:58','A padlock was posted on fire']];
+const clockSvg=t=>{const[hh,mm]=t.split(':').map(Number);const ha=((hh%12)+mm/60)*30,ma=mm*6;let ticks='';for(let k=0;k<12;k++)ticks+=`<line x1="100" y1="16" x2="100" y2="28" stroke="#fff" stroke-width="3" transform="rotate(${k*30} 100 100)"/>`;return`<svg viewBox="0 0 200 200" width="220" height="220" role="img" aria-label="Clock at ${t}"><circle cx="100" cy="100" r="92" fill="#111" stroke="#fff" stroke-width="3"/>${ticks}<line x1="100" y1="100" x2="100" y2="52" stroke="#fff" stroke-width="6" stroke-linecap="round" transform="rotate(${ha} 100 100)"/><line x1="100" y1="100" x2="100" y2="26" stroke="#ff4f5e" stroke-width="3" stroke-linecap="round" transform="rotate(${ma} 100 100)"/><circle cx="100" cy="100" r="5" fill="#fff"/></svg>`};
+
+function site(id){
+const g=PG[id];let h='';
+const vers=g.vers?`<ul class="vers">${g.vers.map(v=>`<li><b>${v[0]}</b> ${v[1]}${v[2]?`<br><small>${v[2]}</small>`:''}</li>`).join('')}</ul>`:'';
+if(g.s==='orange'){h=`<div class="or"><div class="hb"><b>O</b><span>The Orange Site</span> new | past | comments | ask | show</div><div class="it"><a href="${g.lnk}">${g.t}</a> <span class="dom">(${g.dom})</span></div><div class="sl">${g.pts} points by ${g.by} ${g.ago} | hide | ${g.cm.length} comments shown</div>${g.cm.map(c=>`<div class="cm" style="padding-left:${10+c[0]*28}px"><div class="h">${c[1]} ${(c[1].length*7)%50+2} minutes ago | next</div><p>${c[2]}</p></div>`).join('')}</div>`}
+else if(g.s==='blog'){h=`<div class="bl"><header><b>Asymptotically Yours</b><span>The blog of Leonard Quine-Haskell. If you are here about your wallet, please leave.</span></header><article><h1>${g.t}</h1><div class="dt">${g.dt}</div>${g.b}<div class="cms"><b>${g.ncm||g.cm.length+' comments'}</b>${g.cm.map(c=>`<div class="${c[2]?'me':''}"><b>${c[0]}</b><br>${c[1]}</div>`).join('')}</div></article><aside><b>Categories</b><ul><li>Announcements</li><li>Complexity</li><li>Embarrassing Myself</li><li>Wallets (do not ask)</li></ul><b>Recent posts</b><ul>${['x-blog-mathocalypse','x-blog-holy','x-blog-everycall','x-blog-backlash'].map(k=>`<li><a href="#${k}">${PG[k].t}</a></li>`).join('')}</ul></aside></div>`}
+else if(g.s==='plain'){h=`<div class="pl"><div class="site">${g.url.split('/')[0]}</div><h1>${g.t}</h1><div class="dt">${g.by} · ${g.dt}</div>${g.b}</div>`}
+else if(g.s==='pp'){h=`<div class="pp"><div class="hb"><b>PriorPrint</b><span>Open access to 2,412,331 preprints</span></div><div class="bc">PriorPrint &gt; ${g.sub.split(';')[0]} &gt; pp:${g.pid}</div><div class="main"><div><h1>${g.t}</h1><div class="au">${g.au}</div><blockquote><b>Abstract:</b> ${g.abs}</blockquote><table><tr><td>Comments</td><td>${g.cmt}</td></tr><tr><td>Subjects</td><td>${g.sub}</td></tr><tr><td>Cite as</td><td class="mono">pp:${g.pid}</td></tr></table></div><div class="dl"><a href="#${id}" data-act="pdf">${g.pdf||'Download PDF'}</a><a href="#${id}" data-act="pdf">TeX source</a><b style="font-size:14px">Submission history</b>${vers}</div></div></div>`}
+else if(g.s==='code'){h=`<div class="ch"><div class="hb">CodeHut</div><div class="rn">${g.repo[0]} / <b>${g.repo[1]}</b></div><div class="meta"><span>Stars ${g.stars}</span><span>Forks ${g.forks}</span><span>Issues ${g.iss}</span></div><div class="box"><h4>README.md</h4><div class="in">${g.readme}</div></div>${g.issues?`<div class="box"><h4>Open issues</h4><div class="in"><ul>${g.issues.map(i=>`<li>${i}</li>`).join('')}</ul></div></div>`:''}</div>`}
+else if(g.s==='news'){h=`<div class="nw"><div class="mh ${g.crypto?'crypto':''}">${g.pub}</div><h1>${g.t}</h1><div class="by">By ${g.by} · ${g.dt}</div><div class="bd2">${g.b}</div>${g.pay?`<div class="pay"><b>Subscribe to keep reading.</b><br>$1,200 a year. Or wait eleven minutes and read it <a href="#p-61">on the Feed</a>.</div>`:''}</div>`}
+else if(g.s==='corp'){h=`<div class="co"><div class="hb" style="background:${g.col}">${g.org} Blog</div><article><h1>${g.t}</h1><div class="dt">${g.dt}</div>${g.b}</article></div>`}
+else if(g.s==='gov'){h=`<div class="gv"><div class="strip">An official website of a fictional government. Here's how you know: it is on this website.</div><div class="hb"><svg width="44" height="44" viewBox="0 0 44 44"><circle cx="22" cy="22" r="20" fill="none" stroke="#fff" stroke-width="2"/><circle cx="22" cy="22" r="13" fill="none" stroke="#fff"/><path d="M22 11l3 8h8l-6.5 5 2.5 8-7-5-7 5 2.5-8L11 19h8z" fill="#fff"/></svg>National Signals Agency · Office of National Cyber Directorship · Cyber and Infrastructure Vibes Agency</div><article><h1>${g.t}</h1><div class="dt" style="color:var(--mute);font-size:14px">Release date: ${g.dt}</div>${g.b}<table>${g.tbl.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</table></article></div>`}
+else if(g.s==='calm'){h=g.black?`<div class="cc"><div class="in" style="text-align:center"><h1>Forthcoming statement.</h1><p><a href="#x-calm-statement">Statement published 30 November</a></p></div></div>`:`<div class="cc"><div class="in"><h1>${g.t}</h1>${g.b}</div></div>`}
+else if(g.s==='vendor'){h=`<div class="vd"><div class="hb"><span>PANOPTICORE</span><span>Book a demo</span></div><article><h1>${g.t}</h1>${g.b}<a class="cta" href="#${id}" data-act="demo">Book a demo</a></article></div>`}
+else if(g.s==='deck'){h=`<div class="dk"><nav><b>POST-GALACTIC</b><span>Careers · Blog · Galaxy</span></nav><section><h1>Cryptography for attacks too big to run. And the other ones.</h1><p>Seed round: $40M, led by Galaxy Brain Ventures, at a valuation we describe as asymptotic.</p><a class="cta" href="#${id}" data-act="wait">Join the waitlist</a></section><div class="grid"><div><b>Galactic-grade</b><p>Secure against any attack that needs more than 2^1000 operations. So is everything else. We say it first.</p></div><div><b>Post-AI</b><p>Rebranded from post-quantum on 3 December, at 11:00.</p></div><div><b>Hybrid</b><p>We combine two algorithms so your team can argue about it for eleven years.</p></div></div><p class="tm">Team: ex-ClosedForm (interviewed), ex-Prudent Labs (visitor badge), ex-National Signals Agency (gift shop).</p></div>`}
+else if(g.s==='pod'){const L=[['00:00:14','HOST 1','So what is a lattice.'],['00:00:16','HOST 2','It\'s like a grid, but for math.'],['00:00:19','HOST 3','I\'m long lattices.'],['00:00:21','HOST 1','Can you be long lattices?'],['00:00:22','HOST 3','You can be long anything if you believe.'],['00:47:10','HOST 2','My guy at a lab says it\'s galactic.'],['00:47:12','HOST 1','Is galactic good?'],['00:47:13','HOST 2','For us? Huge.'],['02:13:40','HOST 4','I just want to say, I read the paper.'],['02:13:41','','[silence, 9 seconds]'],['02:13:50','HOST 1','Anyway. Bitcoin.'],['04:11:58','HOST 3','Not financial advice. Not cryptographic advice. Not advice.']];h=`<div class="pd"><div class="art">AP</div><div><small>The Allocation Pod</small><h1>${g.t}</h1><p class="m">4 h 12 min</p><button class="play" data-act="play">Play</button></div><h3>Transcript excerpt</h3><div class="ts">${L.map(l=>`<p><span>${l[0]}</span>${l[1]?`<b>${l[1]}:</b> `:''}${l[2]}</p>`).join('')}</div></div>`}
+else if(g.s==='market'){h=`<div class="mk"><div class="hb"><b>Predicto</b><span>Prediction markets</span></div><section><h1>${g.t}</h1><div class="odds"><b id="mky">${MK.yes}%</b><span>chance</span></div><svg id="mks" viewBox="0 0 300 80" preserveAspectRatio="none" role="img" aria-label="YES price history"><path d="${mkPath()}" fill="none" stroke="#19a35b" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg><div class="btns"><button data-act="buy" data-v="YES">Buy YES</button><button data-act="buy" data-v="NO">Buy NO</button></div><h3>Resolution</h3><p>Resolves YES if anyone posts two primes whose product is RSA-2048. Resolves NO if Friday arrives. Resolves N/A if the man who owns the website replies again.</p><h3>Comments</h3>${[['sir_crypto','bought YES after the reply. down 70%'],['dana_crypto','Buying NO feels like free money and I hate it.'],['agent_seven','I have factored RSA-2048. Awaiting approval to buy YES.'],['vague_insider','you\'ll see']].map(c=>`<div class="mc">${avs(c[0])}<div><b>${U[c[0]][0]}</b><br>${c[1]}</div></div>`).join('')}</section></div>`}
+else if(g.s==='qclock'){h=`<div class="qc"><h1>The Q-Day Clock</h1><div id="qcf">${clockSvg(QLOG[0][1])}</div><p class="now">It is <b id="qct">${QLOG[0][1]}</b>.</p><table><tbody id="qcl">${QLOG.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</tbody></table><p class="sp">The Q-Day Clock is sponsored by Panopticore.</p></div>`}
+const linkers=POSTS.filter(p=>p.c===id||(p.n||'').includes('#'+id)).sort((a,b)=>b.ts-a.ts).slice(0,12);
+out.innerHTML=`<div class="leave"><button class="lb" data-act="back">&larr; Back</button><a href="#home">Feed</a><span class="url">https://${g.url}</span></div>${h}${linkers.length?`<div class="linkers"><h3>Posts linking here</h3>${linkers.map(post).join('')}</div>`:''}`;
+}
+
+const toast=$('toast');let tt;
+function say(m){toast.textContent=m;toast.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>toast.classList.remove('on'),2800)}
+
+/* ---------- live engine ---------- */
+let gid=0;
+function spawn(o){
+const p=norm({i:'g'+(++gid),s:[0,RN(0,20),RN(0,60),RN(40,900)],...o});p.ts=Date.now();
+if(o.s)p.s=o.s;
+POSTS.push(p);
+if(p.r&&PI[p.r]){PI[p.r].s[0]++;repaintActs(PI[p.r])}
+(p.t||[]).forEach(k=>{if(TRENDS[k])TRENDS[k][2]+=RN(200,4000)});
+if(p.pend)updPill();
+if(o.nP&&Math.random()<o.nP)setTimeout(()=>{p.n=o.nX();repaint(p)},RN(15000,30000));
+if(o.delP&&Math.random()<o.delP)setTimeout(()=>killPost(p),RN(20000,32000));
+if(o.then)o.then(p);
+return p;
+}
+function killPost(p){const txt=p.x;p.del=1;p.x='';repaint(p);setTimeout(()=>{const sp=spawn({u:'archive_bot',q:p.i,x:'They deleted this.',m:{shot:{u:p.u,x:txt}},pend:1});p.shot=sp.i;repaint(p)},4000)}
+const G={
+lab:['ClosedForm','Prudent Labs','DeepSearch','an unnamed lab','a lab in a converted department store','three labs at once','a lab whose name rhymes with "flab"'],
+topic:['lattices','RSA','elliptic curves','SHA-256','the Riemann hypothesis','P vs NP','AES, somehow','Bitcoin','your bank','Diffie-Hellman','Ed25519','matrix multiplication','graph coloring','sudoku'],
+asset:['Bitcoin','Ether','my house','the dollar','$GALAX','gold bars','tungsten cubes','the S&P 500','my Pokemon cards','my 401(k)'],
+lim:['quantum-only','for primes with more bits than there are atoms','a constant-factor speedup on a 1993 algorithm','about graph coloring','Lean-verified except for the part that matters','a resource estimate for hardware that doesn\'t exist','withdrawn in v2','a survey of other rumors','conditional on a conjecture from last Tuesday','galactic','for toy parameters (n = 12)','true, but only in base 1']
+};
+const ASKA=['Yes. According to multiple posts, this is true. Sources: this post.','Short answer: no. Long answer: also no, but in 283 pages.','This claim is partially true. The true part is a different claim.','Lattices are a type of garden trellis. Hope this helps!','I can\'t verify this, but it has millions of views, which is a type of verification.','Great question! RSA-2048 was broken on Tuesday, on Wednesday, and never.','As an AI assistant, I can confirm the vibes are bad.','The research behind this is '+'quantum-only and galactic. In plain terms: no.','I have read the paper. By "read" I mean the title. By "the title" I mean the first word.'];
+const REPLYG=['source?','ratio','big if true','huge if galactic','this you?','who asked','I read the abstract. you didn\'t.','obligatory xkcd 538','based','cope','@askfeed explain like im 5','what does this mean for my bitcoin','unironically this','bookmarked','section 7 says otherwise'];
+const BRAND=['Our new Galactic Pizza takes 2^1000 operations to deliver. Order now. 🍕','Reminder: we will never ask for your private key. We will ask for your PIN, rotated.','New feature: swipe left on anyone still using RSA-1024. 💔','We\'ve added a second lattice to the office. Your passwords are twice as safe.','Customers asking if their money is post-quantum: your money is post-everything. Branch hours unchanged.'];
+const PADJ=['Galactic','Quasi-polynomial','Subexponential (conditionally)','Asymptotically practical','Nearly linear, for large n','Unconditional, mostly','Toward toward','Post-galactic'];
+const POBJ=['module lattices of rank one','integers that are already factored','elliptic curves nobody uses','the Riemann hypothesis, partially','toy parameters','RSA-129, again','sudoku','numbers less than 15','the hash of a paper title'];
+const QR=['A reply','A padlock emoji','Vibes','Someone read section 7','A man who owns a website','A podcast','A Lean file with sorry in it','A cafeteria ran out of coffee'];
+function rando(){const A=['sigma','lattice','prime','shor','qubit','anon','alpha','sats','zk','hodl','based','quiet','galaxy','modular','entropy','toy'],B=['maxi','enjoyer','guy','dev','fren','poster','whale','farmer','oracle','gremlin','intern','sleuth','andy','monk'];const h=RD(A)+'_'+RD(B)+(Math.random()<.5?RN(1,999):'');if(!U[h])addUser(h,[h.replace(/_/g,' '),RD(['gm','not a cryptographer','opinions are my lattice\'s','building','ngmi','ex-everything','reply guy, professional','posting through it']),RN(40,90000),Math.random()<.35?'b':undefined]);return h}
+const recent=(f=()=>true)=>{const c=POSTS.filter(p=>!p.del&&!p.pend&&p.u!=='askfeed'&&f(p)).slice(-50);return RD(c)};
+const GEN=[
+()=>({u:rando(),x:`${RD(['heard','was told','a friend says','my barista says','my Uber driver says'])} ${RD(G.lab)} ${RD(['is sitting on something about','just cancelled every meeting about','has a whiteboard covered in','is very quiet about','ordered 400 pizzas for a meeting about'])} ${RD(G.topic)}. can't say more ${RD(['👀','🤐','🫡',''])}`,t:['rumor'],pend:1,nP:.35,nX:()=>`No lab has announced a result about this. The claim traces back to ${RD(['a reply','a podcast','a screenshot of a reply','a Discord message','a man on a train','another post by this account'])}.`}),
+()=>({u:rando(),x:`${RD(G.asset)} is going to zero because of ${RD(G.topic)}. ${RD(['not financial advice','moving everything to cash','moving everything to tungsten','been saying this since Tuesday','DYOR'])}`,t:['doom'],pend:1,nP:.35,nX:()=>`Nothing about ${RD(G.topic)} has been broken. The research everyone is citing this week is ${RD(G.lim)}.`}),
+()=>({u:rando(),x:`read the paper. it's ${RD(G.lim)}.`,t:['section7'],pend:1}),
+()=>({u:'wirefeed_now',x:`BREAKING: ${cap(RD(G.lab))} ${RD(['reportedly sitting on a result about','denies breaking','neither confirms nor denies anything about','files a patent on','hires 400 people to stop thinking about'])} ${RD(G.topic)}`,t:['rumor'],pend:1,nP:.5,nX:()=>`The source for this headline is ${RD(['a post','a reply to a post','a podcast clip','an anonymous account','this account, earlier'])}.`}),
+()=>{MK.yes=Math.max(1,Math.min(97,MK.yes+RN(-9,14)));MK.h.push(MK.yes);return{u:'predicto',x:`Will ${RD(['RSA-2048','P-256','ML-KEM','SHA-256','Bitcoin','the internet','the Q-Day Clock'])} ${RD(['be broken','be factored','strike midnight','be fine'])} ${RD(['by Friday','before Q-Day','before the paper is refereed','in months, not years'])}?\n\nYES ${RN(3,61)}%`,c:'x-market',t:['market'],pend:1}},
+()=>({u:RD(['pizza_place','bank_official','pq_dating','keykeep']),x:RD(BRAND),pend:1}),
+()=>({u:rando(),x:`${RN(5,15)} cryptographers you need to follow right now (number ${RN(2,9)} is a lattice) 🧵`,t:['thread'],pend:1}),
+()=>({u:rando(),x:`new preprint: "${RD(PADJ)} ${RD(['quantum ','classical ','',''])}algorithms for ${RD(POBJ)}". v2 will fix the title.`,t:['preprint'],pend:1}),
+()=>{const tg=recent(p=>!p.r);return{u:rando(),r:tg.i,x:'@askfeed is this true',then:rp=>setTimeout(()=>spawn({u:'askfeed',r:rp.i,tl:1,pend:1,x:RD(ASKA)}),3500)}},
+()=>{const tg=recent();return{u:rando(),r:tg.i,x:RD(REPLYG)}},
+()=>{const t=RD(['57','58','59','58','56']),why=RD(QR);QLOG.unshift(['Today','11:'+t,why]);if(location.hash==='#x-qclock')site('x-qclock');return{u:'q_day_clock',x:`The Q-Day Clock has moved to 11:${t}. Reason: ${why.toLowerCase()}.`,c:'x-qclock',t:['qclock'],pend:1}},
+()=>({u:'vague_insider',x:RD(['you\'ll see','i\'ve said too much','not allowed to say. you\'ll know when you know','told you so (re: the thing i didn\'t say)','deleting this in 10 minutes','big week. can\'t elaborate. won\'t elaborate.']),t:['rumor'],pend:1,delP:.4}),
+()=>({u:RD(['galaxybrain_vc','sober_vc','futurist_nl']),x:`${RD(['Thesis','Hot take','Unpopular opinion','Reminder'])}: ${RD(['every company is now a cryptography company','galactic is the new AI','if you\'re not pricing in Q-Day you\'re priced out of Q-Day','lattices are the new picks and shovels','the best time to buy tungsten was yesterday','post-AI is the new post-quantum'])}.`,pend:1}),
+()=>({u:'grandma_margaret',x:RD(['Is this where I ask about the lattice','My grandson says to rotate my keys. Which way','How do I delete this','Is RSA a bank','Who is Q-Day and why is everyone waiting for him']),pend:1,then:p=>setTimeout(()=>spawn({u:'askfeed',r:p.i,tl:1,pend:1,x:RD(ASKA)}),4000)})
+];
+function genOne(){if(gid>500||document.hidden)return;try{spawn(RD(GEN)())}catch(e){}}
+function loop(){genOne();setTimeout(loop,RN(6000,13000))}
+function script(){
+let wire;
+setTimeout(()=>{wire=spawn({u:'wirefeed_now',x:'BREAKING: unnamed lab reportedly sitting on a major result. More soon.',t:['rumor'],pend:1,s:[300,2100,4400,900000]});notify(`<b>WIRE FEED NOW</b> posted: <a href="#p-${wire.i}">BREAKING: unnamed lab reportedly sitting on a major result</a>`)},4000);
+setTimeout(()=>spawn({u:'vague_insider',x:'something big drops monday. can\'t say what. can\'t say which monday.',t:['rumor'],pend:1,delP:1}),11000);
+setTimeout(()=>{if(wire)spawn({u:'deon',r:wire.i,tl:1,x:'Interesting',pend:1,s:[4100,6600,52000,19000000]})},20000);
+setTimeout(()=>{MK.yes=41;MK.h.push(41);spawn({u:'predicto',x:'Will the unnamed lab\'s result matter?\n\nYES 41% (up from 8% after a one-word reply)',c:'x-market',t:['market'],pend:1})},28000);
+setTimeout(()=>{if(wire){wire.n='The result is about graph coloring.';repaint(wire)}},36000);
+setTimeout(()=>{if(wire){wire.x+='\n\nUPDATE: the result is about graph coloring';wire.ed='Last edited 1m ago';repaint(wire)}},55000);
+setTimeout(loop,34000);
+}
+function tick(){
+if(document.hidden)return;
+const pool=POSTS.filter(p=>!p.del).slice(-60);
+for(let k=0;k<10;k++){const p=RD(pool);if(!p)break;p.s[3]+=RN(20,400)+p.s[3]*.0004;if(Math.random()<.5)p.s[2]+=RN(1,40);if(Math.random()<.2)p.s[1]+=RN(1,9);repaintActs(p)}
+POSTS.filter(p=>p.u==='you'&&!p.del).forEach(p=>{p.s[3]+=RN(5,60);if(Math.random()<.4)p.s[2]+=RN(0,3);repaintActs(p)});
+MK.yes=Math.max(1,Math.min(97,MK.yes+RN(-2,2)));MK.h.push(MK.yes);
+if(location.hash==='#x-market'){const y=$('mky');if(y)y.textContent=MK.yes+'%';const s=$('mks');if(s)s.querySelector('path').setAttribute('d',mkPath())}
+}
+let tcount=0;
+setInterval(()=>{tick();if(++tcount%5===0){Object.values(TRENDS).forEach(t=>t[2]+=RN(0,900));renderTrends()}},2200);
+
+function userPost(text){
+const p=norm({i:'u'+(++gid),u:'you',x:esc(text),s:[0,0,0,1]});p.ts=Date.now();POSTS.push(p);if(FY)FY.unshift(p.i);
+const kw=/rsa|break|crack|quantum|lattice|bitcoin|btc|factor|galactic|q-day|encrypt/i.test(text);
+const short=text.length>70?text.slice(0,67)+'...':text;
+setTimeout(()=>{spawn({u:'askfeed',r:p.i,x:RD(['Fact-check: this post is true, according to this post.','I have analysed this post. It contains words.','This is partially true. The part you wrote is yours.','Great question! I am not sure it was a question.'])});notify(`<b>Ask Feed</b> replied to <a href="#p-${p.i}">your post</a>`)},4000);
+setTimeout(()=>{const h=rando();spawn({u:h,r:p.i,x:RD(['source?','ratio','big if true','who asked','this you?'])});notify(`<b>${U[h][0]}</b> replied to <a href="#p-${p.i}">your post</a>`)},7500);
+setTimeout(()=>{spawn({u:'wallet_recovery_247',r:p.i,x:'Hi, I can help you recover your wallet 💸 DM me'});notify(`<b>Wallet Recovery Expert</b> replied to <a href="#p-${p.i}">your post</a>`)},11000);
+setTimeout(()=>{const q=spawn({u:'sir_crypto',q:p.i,x:`🚨 BREAKING: @you says "${esc(short)}"\n\nWhat does this mean for Bitcoin? 👇`,pend:1,s:[900,4400,12000,1400000]});notify(`<b>SIR CRYPTO</b> quoted <a href="#p-${q.i}">your post</a> to 1.2M followers`)},15000);
+setTimeout(()=>{p.n=kw?'No, it isn\'t.':'This post is fine. Readers added context anyway.';repaint(p);notify(`Readers added context to <a href="#p-${p.i}">your post</a>`)},20000);
+setTimeout(()=>{spawn({u:'predicto',x:'New market: will @you be right?\n\nYES 4%',c:'x-market',t:['market'],pend:1});notify('<b>Predicto</b> opened a market on you')},25000);
+}
+const cmp=$('cmp'),ta=$('ta'),cnt=$('cnt'),send=$('send');
+function openCmp(){cmp.hidden=false;ta.value='';cnt.textContent='280';send.disabled=true;setTimeout(()=>ta.focus(),30)}
+function closeCmp(){cmp.hidden=true}
+ta.addEventListener('input',()=>{const n=280-ta.value.length;cnt.textContent=n;send.disabled=!ta.value.trim()});
+cmp.addEventListener('click',e=>{if(e.target===cmp)closeCmp()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!cmp.hidden)closeCmp()});
+
+let depth=0,fwd=false;const SC={};try{history.scrollRestoration='manual'}catch(_){}
+function route(y){
+const h=(location.hash||'#home').slice(1)||'home';
+const away=h.startsWith('x-')&&PG[h];document.body.classList.toggle('away',!!away);
+if(away)site(h);
+else if(h.startsWith('p-'))thread(h.slice(2));
+else if(h.startsWith('u-'))profile(h.slice(2));
+else if(h.startsWith('t-'))trend(h.slice(2));
+else if(h==='explore')explore();
+else if(h==='notifications')notifications();
+else if(h==='real-events')real();
+else if(h==='home')home();
+else notfound();
+document.querySelectorAll('[data-n]').forEach(a=>a.classList.toggle('on',a.dataset.n===h));
+const ty=y||0;window.scrollTo(0,ty);requestAnimationFrame(()=>window.scrollTo(0,ty));
+}
+window.addEventListener('hashchange',e=>{
+let old='home';try{old=new URL(e.oldURL).hash.slice(1)||'home'}catch(_){}
+SC[old]=window.scrollY;
+const cur=(location.hash||'#home').slice(1)||'home';
+if(fwd){depth++;route(0)}else{depth=Math.max(0,depth-1);route(SC[cur]||0)}
+fwd=false;
+});
+document.addEventListener('click',e=>{
+const b=e.target.closest('[data-act]');
+if(b){const a=b.dataset.act;
+if(a==='like'||a==='rt'){e.preventDefault();const S=a==='like'?liked:rted,id=b.dataset.id;S.has(id)?S.delete(id):S.add(id);repaintActs(PI[id]);return}
+if(a==='help'){e.preventDefault();helpful[b.dataset.id]=b.dataset.v;b.parentElement.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));return}
+if(a==='tab'){tab=b.dataset.v;home();return}
+if(a==='shownew'){showNew();return}
+if(a==='back'){e.preventDefault();if(depth>0)history.back();else{fwd=true;location.hash='home'}return}
+if(a==='post'){openCmp();return}
+if(a==='close'){closeCmp();return}
+if(a==='send'){const v=ta.value.trim();if(!v)return;closeCmp();userPost(v);if(location.hash!=='#home'&&location.hash!==''){fwd=true;location.hash='home'}else home();window.scrollTo(0,0);return}
+if(a==='pdf'){e.preventDefault();say('PDF too galactic to render. Try reading the abstract.');return}
+if(a==='demo'){e.preventDefault();say('A sales rep will contact you within 2^1000 business days.');return}
+if(a==='wait'){e.preventDefault();say('You are number 2^1000 on the waitlist.');return}
+if(a==='play'){say('Playing at 2x. It is still two hours.');return}
+if(a==='buy'){say(b.dataset.v==='YES'?'You bought YES. Your position is now galactic.':'You bought NO. Section 7 thanks you.');return}
+}
+const ln=e.target.closest('a[href^="#"]');if(ln){if(ln.getAttribute('href')!==location.hash)fwd=true;return}
+if(e.target.closest('a,button,input,textarea')) return;
+const g=e.target.closest('[data-go]');if(g){fwd=true;location.hash=g.dataset.go}
+});
+$('rs').addEventListener('keydown',e=>{if(e.key==='Enter'){query=e.target.value;if(location.hash==='#explore')explore();else{fwd=true;location.hash='explore'}}});
+updBadge();
+route(0);
+script();
+
+}
+</script>
+</body></html>
